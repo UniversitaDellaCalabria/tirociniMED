@@ -1,0 +1,140 @@
+{% load i18n %}
+<section id="slots" class="section-anchor mb-5" aria-labelledby="slots-title">
+  <h2 id="slots-title" class="h3">{% translate "Slots of the day" %}</h2>
+  {% for slot in slots %}
+  {% with activity_department=slot.activity_department %}
+  <article id="slot-{{ slot.pk }}" class="mb-0 mb-4 section-anchor" aria-labelledby="slot-{{ slot.pk }}-title">
+    <div class="card">
+      <div class="card-body">
+        <h3 id="slot-{{ slot.pk }}-title" class="card-title h5 mb-1">
+          {{ slot.date_start|time:"H:i" }}–{{ slot.date_end|time:"H:i" }} · {{ activity_department.activity.sector }}
+        </h3>
+        <p class="mb-3">
+          {{ activity_department.department.name }}
+          <span class="small text-muted">· {{ activity_department.department.site }} · {{ activity_department.activity.apprenticeship.name }}</span>
+          {% include "booking/shared/_manager.html" with activity_department=activity_department %}
+          <span class="d-block small">
+            {% blocktranslate with taken=slot.seats_taken total=slot.max_users %}{{ taken }} of {{ total }} seats taken{% endblocktranslate %}
+          </span>
+        </p>
+
+        {% if slot.roster %}
+        <form method="post" action="{% url 'tutor:attendance' slot.pk %}" data-confirm="confirm-attendance-{{ slot.pk }}">
+          {% csrf_token %}
+          <ul class="list-unstyled mb-3">
+            {% for booking in slot.roster %}
+            <li class="py-2 border-bottom">
+              {% if booking.can_mark %}
+              <fieldset>
+                <legend class="h6 mb-1 px-0">{{ booking.enrollment.user }}</legend>
+                <div class="d-flex flex-wrap gap-3">
+                  <div class="form-check form-check-inline mb-0">
+                    <input class="form-check-input" type="radio" name="attendance-{{ booking.pk }}" id="att-{{ booking.pk }}-present" value="{{ ATTENDANCE_PRESENT }}" data-summary="{{ booking.enrollment.user }}: {% translate 'Present' %}">
+                    <label class="form-check-label" for="att-{{ booking.pk }}-present">{% translate "Present" %}</label>
+                  </div>
+                  <div class="form-check form-check-inline mb-0">
+                    <input class="form-check-input" type="radio" name="attendance-{{ booking.pk }}" id="att-{{ booking.pk }}-absent" value="{{ ATTENDANCE_ABSENT }}" data-summary="{{ booking.enrollment.user }}: {% translate 'Absent' %}">
+                    <label class="form-check-label" for="att-{{ booking.pk }}-absent">{% translate "Absent" %}</label>
+                  </div>
+                  <div class="form-check form-check-inline mb-0">
+                    <input class="form-check-input" type="radio" name="attendance-{{ booking.pk }}" id="att-{{ booking.pk }}-justified" value="{{ ATTENDANCE_JUSTIFIED }}" data-summary="{{ booking.enrollment.user }}: {% translate 'Justified absent' %}">
+                    <label class="form-check-label" for="att-{{ booking.pk }}-justified">{% translate "Justified absent" %}</label>
+                  </div>
+                </div>
+              </fieldset>
+              {% elif booking.can_justify %}
+              <fieldset>
+                <legend class="h6 mb-1 px-0">{{ booking.enrollment.user }} <span class="badge bg-danger">{{ booking.get_status_display }}</span></legend>
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" name="attendance-{{ booking.pk }}" id="att-{{ booking.pk }}-justified" value="{{ ATTENDANCE_JUSTIFIED }}" data-summary="{{ booking.enrollment.user }}: {% translate 'Justified absent' %}">
+                  <label class="form-check-label" for="att-{{ booking.pk }}-justified">{% translate "Mark as justified absent" %}</label>
+                </div>
+              </fieldset>
+              {% else %}
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold">{{ booking.enrollment.user }}</span>
+                <span>
+                  <span class="visually-hidden">{% translate "Status:" %}</span>
+                  <span class="badge {{ booking.badge_class }}">{{ booking.get_status_display }}</span>
+                  {% if booking.can_write_diary %}
+                  <a class="btn btn-outline-primary btn-xs ms-2" href="{% url 'tutor:diary' booking.pk %}">
+                    {% translate "Diary" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}of {{ student }}{% endblocktranslate %}</span>
+                  </a>
+                  {% endif %}
+                </span>
+              </div>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% if not slot.started %}
+          <p class="small mb-0">{% translate "Attendances can be recorded from the start of the slot." %}</p>
+          {% elif slot.has_pending %}
+          <button type="submit" class="btn btn-success btn-sm">
+            {% translate "Save attendances" %}<span class="visually-hidden"> {% blocktranslate with time=slot.date_start|time:"H:i" %}of the slot at {{ time }}{% endblocktranslate %}</span>
+          </button>
+          {% endif %}
+        </form>
+        {% if slot.has_pending %}
+        {% include "core/_confirm_modal.html" with modal_prefix="confirm-attendance-" modal_key=slot.pk title=_("Confirm attendances") message=_("Recorded attendances cannot be changed by tutors: check them before saving.") confirm_label=_("Save attendances") summary=True empty_message=_("No attendance selected.") %}
+        {% endif %}
+        {% else %}
+        <p>{% translate "No students booked." %}</p>
+        {% endif %}
+
+        {% if slot.started %}
+        {# Separate from the attendance list: adding a student without booking is another action. #}
+        <details class="panel mt-4"{% if slot.walk_in_query %} open{% endif %}>
+          <summary><h4 class="h6 mb-0">{% translate "Add a student without booking" %}</h4></summary>
+          <div class="panel-body">
+            <p class="small">{% translate "For a student who came to the slot without a booking. Allowed while the slot has free seats; the student is recorded as present." %}</p>
+            {% if slot.free %}
+            <form method="get" action="#slot-{{ slot.pk }}" class="d-flex flex-wrap align-items-end gap-2 mb-3" role="search">
+              <input type="hidden" name="data" value="{{ selected|date:'Y-m-d' }}">
+              <div class="mb-0 flex-grow-1">
+                <label for="walk-in-search-{{ slot.pk }}" class="form-label">{% translate "Search student (last name, first name, username or tax code)" %}</label>
+                <input type="search" class="form-control" id="walk-in-search-{{ slot.pk }}" name="{{ slot.walk_in_param }}" value="{{ slot.walk_in_query }}" autocomplete="off">
+              </div>
+              <button type="submit" class="btn btn-outline-primary btn-sm">{% translate "Search" %}</button>
+            </form>
+
+            {% if slot.walk_in_query %}
+              {% if slot.walk_in_candidates %}
+              <form method="post" action="{% url 'tutor:walk_in' slot.pk %}" data-confirm="confirm-walk-in-{{ slot.pk }}">
+                {% csrf_token %}
+                <fieldset class="mb-3">
+                  <legend class="h6">{% translate "Results" %}</legend>
+                  {% for enrollment in slot.walk_in_candidates|slice:":20" %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="enrollment" id="walk-in-{{ slot.pk }}-{{ enrollment.pk }}" value="{{ enrollment.pk }}" required
+                           data-summary="{{ enrollment.user }}">
+                    <label class="form-check-label" for="walk-in-{{ slot.pk }}-{{ enrollment.pk }}">
+                      {{ enrollment.user }} <span class="small text-muted">· {{ enrollment.user.username }}{% if enrollment.user.taxpayer_id %} · {{ enrollment.user.taxpayer_id }}{% endif %}</span>
+                    </label>
+                  </div>
+                  {% endfor %}
+                  {% if slot.walk_in_candidates|length > 20 %}
+                  <p class="small mt-2 mb-0">{% translate "Only the first 20 students are shown: refine the search." %}</p>
+                  {% endif %}
+                </fieldset>
+                <button type="submit" class="btn btn-success btn-sm">{% translate "Add as present" %}</button>
+              </form>
+              {% include "core/_confirm_modal.html" with modal_prefix="confirm-walk-in-" modal_key=slot.pk title=_("Add as present") message=_("The student is recorded as present and the attendance cannot be changed by tutors:") confirm_label=_("Add as present") summary=True empty_message=_("No student selected.") %}
+              {% else %}
+              <p class="small mb-0" role="status">{% translate "No enrolled student without booking matches the search." %}</p>
+              {% endif %}
+            {% endif %}
+            {% else %}
+            <p class="small mb-0">{% translate "No seat is free: a student can be added only in place of an absent one." %}</p>
+            {% endif %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endwith %}
+  {% empty %}
+  <p>{% translate "You have no slots on this day." %}</p>
+  {% endfor %}
+</section>

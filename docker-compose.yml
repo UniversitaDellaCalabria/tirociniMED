@@ -1,0 +1,132 @@
+# Production stack: nginx -> web (Django + uWSGI) -> db (MariaDB), plus
+# logrotate. Configuration in .env (copy .env.example), see README.md.
+#
+#   docker compose up -d --build
+#
+# Logs on the host in ./logs/{nginx,uwsgi,mysql}, rotated every night.
+
+services:
+  # 1. Database
+  db:
+    image: mariadb:10.11
+    container_name: ${PROJECT_NAME:-gestionetirocini}-db
+    restart: always
+    # Only on localhost (backups, maintenance): the web container uses the
+    # docker network.
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-3306}:3306"
+    environment:
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      TZ: Europe/Rome
+    # The log directory is a bind mount created by docker as root: given to
+    # the mysql user before starting the server.
+    entrypoint: >
+      sh -c "mkdir -p /var/log/mysql && chown -R mysql:mysql /var/log/mysql &&
+             exec docker-entrypoint.sh mariadbd
+             --character-set-server=utf8mb4
+             --collation-server=utf8mb4_unicode_ci
+             --log-error=/var/log/mysql/error.log"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./logs/mysql:/var/log/mysql
+    networks:
+      - main_network
+    healthcheck:
+      # Script of the MariaDB image: no password on the command line.
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # Time for the first initialization before counting failures.
+      start_period: 30s
+
+  # 2. Web (Django + uWSGI, see Dockerfile and docker/web/)
+  web:
+    build:
+      context: .
+    image: ${PROJECT_NAME:-gestionetirocini}-web
+    container_name: ${PROJECT_NAME:-gestionetirocini}-web
+    restart: always
+    env_file:
+      - .env
+    environment:
+      DB_ENGINE: mariadb
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${MARIADB_DATABASE}
+      DB_USER: ${MARIADB_USER}
+      DB_PASSWORD: ${MARIADB_PASSWORD}
+      # The application never needs the root password of the database.
+      MARIADB_ROOT_PASSWORD: ""
+      DJANGO_STATIC_ROOT: /app/static
+      # Django logs go to the console, collected by uWSGI in ./logs/uwsgi.
+      DJANGO_LOG_TO_FILE: "0"
+      # nginx always sets X-Forwarded-Proto (docker/nginx/*.conf.template).
+      DJANGO_SECURE_PROXY_SSL_HEADER: "1"
+    volumes:
+      - static_volume:/app/static
+      - ./logs/uwsgi:/var/log/uwsgi
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - main_network
+
+  # 3. nginx: static files and proxy to uWSGI
+  nginx:
+    image: nginx:stable-alpine
+    container_name: ${PROJECT_NAME:-gestionetirocini}-nginx
+    restart: always
+    ports:
+      - "${NGINX_HOST_HTTP_PORT:-80}:80"
+      - "${NGINX_HOST_HTTPS_PORT:-443}:443"
+    environment:
+      # Replaced in the template by the nginx image (envsubst).
+      NGINX_HOST: ${DOMAIN_NAME}
+      # Proxy mode only: network/IP of the upstream reverse proxy, trusted
+      # for X-Forwarded-For.
+      NGINX_TRUSTED_PROXY: ${NGINX_TRUSTED_PROXY:-172.16.0.0/12}
+    # Uses the configuration of the chosen mode: standalone (HTTPS with
+    # Let's Encrypt certificates) or proxy (behind a reverse proxy, HTTP).
+    command: >
+      sh -c "mkdir -p /etc/nginx/templates &&
+             cp /etc/nginx/tmp_templates/${NGINX_MODE:-standalone}.conf.template /etc/nginx/templates/default.conf.template &&
+             exec /docker-entrypoint.sh nginx -g 'daemon off;'"
+    volumes:
+      - ./docker/nginx/standalone.conf.template:/etc/nginx/tmp_templates/standalone.conf.template:ro
+      - ./docker/nginx/proxy.conf.template:/etc/nginx/tmp_templates/proxy.conf.template:ro
+      - static_volume:/app/static:ro
+      # Standalone mode: certificates of the host (certbot). The whole
+      # directory, because live/ contains symlinks to archive/.
+      - ${LETSENCRYPT_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - web
+    networks:
+      - main_network
+
+  # 4. Nightly log rotation (see docker/logrotate/)
+  logrotate:
+    build:
+      context: ./docker/logrotate
+    image: ${PROJECT_NAME:-gestionetirocini}-logrotate
+    container_name: ${PROJECT_NAME:-gestionetirocini}-logrotate
+    restart: always
+    volumes:
+      - ./logs/nginx:/var/log/nginx
+      - ./logs/uwsgi:/var/log/uwsgi
+      - ./logs/mysql:/var/log/mysql
+    networks:
+      - main_network
+
+volumes:
+  db_data:
+  static_volume:
+
+networks:
+  main_network:
+    driver: bridge

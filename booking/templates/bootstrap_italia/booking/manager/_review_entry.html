@@ -1,0 +1,66 @@
+{% load i18n %}
+{% with booking=entry.booking availability=entry.booking.availability %}
+<li class="card-wrapper pb-0">
+  <article class="card card-bg no-after" aria-labelledby="review-entry-{{ entry.pk }}-title">
+    <div class="card-body">
+      <h3 id="review-entry-{{ entry.pk }}-title" class="card-title h5">
+        {{ booking.enrollment.user }}
+        <span class="d-block small fw-normal mt-1">
+          <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j F Y" }}</time>,
+          {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+          · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
+        </span>
+      </h3>
+      <p class="small text-muted">
+        {% blocktranslate with author=entry.created_by %}Written by {{ author }}{% endblocktranslate %}
+        {% if entry.submitted_at %} · {% blocktranslate with date=entry.submitted_at|date:"j F Y, H:i" %}submitted on {{ date }}{% endblocktranslate %}{% endif %}
+        {% if entry.taken_at %} · {% blocktranslate with user=entry.taken_by date=entry.taken_at|date:"j F Y, H:i" %}taken in charge by {{ user }} on {{ date }}{% endblocktranslate %}{% endif %}
+        {% if entry.validated_at %} · {% blocktranslate with user=entry.validated_by date=entry.validated_at|date:"j F Y, H:i" %}validated by {{ user }} on {{ date }}{% endblocktranslate %}{% endif %}
+      </p>
+      {# The text is sanitized HTML (only minimal formatting): see services.sanitize_log. #}
+      <div class="mb-3">{{ entry.log|safe }}</div>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if entry.is_validated %}
+        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-validation-{{ entry.pk }}">
+          {% translate "Cancel validation" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}of the entry of {{ student }}{% endblocktranslate %}</span>
+        </button>
+        {% elif entry.can_take %}
+        <form method="post" action="{% url 'manager:take' entry.pk %}" data-confirm="confirm-take-{{ entry.pk }}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn btn-success btn-sm">
+            {% translate "Take in charge" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}the entry of {{ student }}{% endblocktranslate %}</span>
+          </button>
+        </form>
+        {% elif entry.can_review %}
+        <form method="post" action="{% url 'manager:validate' entry.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn btn-success btn-sm">
+            {% translate "Validate" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}the entry of {{ student }}{% endblocktranslate %}</span>
+          </button>
+        </form>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'manager:diary_edit' booking.pk entry.pk %}#editor-title">
+          {% translate "Edit" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}the entry of {{ student }}{% endblocktranslate %}</span>
+        </a>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#return-entry-{{ entry.pk }}">
+          {% translate "Return to the tutor" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}the entry of {{ student }}{% endblocktranslate %}</span>
+        </button>
+        {% endif %}
+        <a class="btn btn-link btn-sm" href="{% url 'manager:diary' booking.pk %}">
+          {% translate "Diary and history" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}of {{ student }}{% endblocktranslate %}</span>
+        </a>
+      </div>
+
+      {% if entry.is_validated %}
+      {% include "booking/shared/_cancel_validation_modal.html" %}
+      {% elif entry.can_review %}
+      {% include "booking/shared/_return_modal.html" %}
+      {% elif entry.can_take %}
+      {% include "core/_confirm_modal.html" with modal_prefix="confirm-take-" modal_key=entry.pk title=_("Take in charge") message=_("Once taken in charge, the tutor can no longer withdraw the entry and you must validate it or return it to the tutor.") confirm_label=_("Take in charge") %}
+      {% endif %}
+    </div>
+  </article>
+</li>
+{% endwith %}

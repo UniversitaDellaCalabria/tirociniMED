@@ -1,0 +1,114 @@
+{% extends "bootstrap-italia-base.html" %}
+{% load i18n static %}
+{% comment %}
+Base of every frontend page. Pages override `title` and `content`.
+Adds what the theme lacks for accessibility: skip link and <main> landmark.
+{% endcomment %}
+
+{% block page_title %}{% block title %}{% endblock title %} · {% translate "Apprenticeship management" %}{% endblock page_title %}
+{% block page_meta_description %}{% translate "Apprenticeship management" %}{% endblock page_meta_description %}
+{% block page_meta_keywords %}{% endblock page_meta_keywords %}
+{% block page_meta_robots %}noindex, nofollow{% endblock page_meta_robots %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'bootstrap_italia/css/unical.css' %}">
+<style>
+  @media (min-width: 992px) {
+    .page-index { position: sticky; top: 1rem; }
+  }
+  .section-anchor { scroll-margin-top: 1rem; }
+</style>
+{% endblock extra_head %}
+
+{% block header_wrapper %}
+<div class="skiplinks">
+  <a class="visually-hidden-focusable" href="#main-content">{% translate "Go to content" %}</a>
+</div>
+{{ block.super }}
+{% endblock header_wrapper %}
+
+{% block header_slim_org_url %}https://www.unical.it{% endblock header_slim_org_url %}
+{% block header_slim_org_name %}Università della Calabria{% endblock header_slim_org_name %}
+{% block header_slim_mobile_org_name %}Università della Calabria{% endblock header_slim_mobile_org_name %}
+{% block header_slim_sub_menu %}{% endblock header_slim_sub_menu %}
+
+{% block header_slim_buttons %}
+<div class="it-access-top-wrapper d-flex align-items-center">
+  {% if user.is_authenticated %}
+  <span class="text-white me-3 d-none d-md-inline">{{ user }}</span>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-sm" type="submit">{% translate "Log out" %}</button>
+  </form>
+  {% else %}
+  <a class="btn btn-primary btn-sm" href="{% url 'login' %}">{% translate "Log in" %}</a>
+  {% endif %}
+</div>
+{% endblock header_slim_buttons %}
+
+{% block header_center_url %}{% url 'home' %}{% endblock header_center_url %}
+{% block header_brand_text %}
+<div class="it-brand-text">
+  <div class="it-brand-title">{% translate "Apprenticeship management" %}</div>
+  <div class="it-brand-tagline d-none d-md-block">Università della Calabria</div>
+</div>
+{% endblock header_brand_text %}
+{% block header_center_right_zone %}{% endblock header_center_right_zone %}
+
+{% block menu_links %}
+{% if has_student_area %}
+<li class="nav-item">
+  <a class="nav-link{% if request.resolver_match.app_name == 'booking' %} active{% endif %}" href="{% url 'booking:student_home' %}"
+     {% if request.resolver_match.app_name == 'booking' %}aria-current="page"{% endif %}>
+    <span>{% translate "My apprenticeship" %}</span>
+  </a>
+</li>
+{% endif %}
+{% if has_tutor_area %}
+<li class="nav-item">
+  <a class="nav-link{% if request.resolver_match.app_name == 'tutor' %} active{% endif %}" href="{% url 'tutor:day' %}"
+     {% if request.resolver_match.app_name == 'tutor' %}aria-current="page"{% endif %}>
+    <span>{% translate "Tutor area" %}</span>
+  </a>
+</li>
+{% endif %}
+{% if has_manager_area %}
+<li class="nav-item">
+  <a class="nav-link{% if request.resolver_match.app_name == 'manager' %} active{% endif %}" href="{% url 'manager:home' %}"
+     {% if request.resolver_match.app_name == 'manager' %}aria-current="page"{% endif %}>
+    <span>{% translate "Manager area" %}</span>
+  </a>
+</li>
+{% endif %}
+{% endblock menu_links %}
+
+{% block container %}
+<main id="main-content" class="container py-4 py-lg-5" tabindex="-1">
+  {% block content %}{% endblock content %}
+</main>
+{% endblock container %}
+
+{% block bottom_scripts %}
+<script src="{% static 'js/confirm-submit.js' %}"></script>
+{% endblock bottom_scripts %}
+
+{% block footer %}
+<footer class="it-footer">
+  <div class="it-footer-main">
+    <div class="container">
+      <div class="row py-4">
+        <div class="col-12">
+          <div class="it-brand-wrapper">
+            <a href="https://www.unical.it">
+              <div class="it-brand-text">
+                <div class="it-brand-title">Università della Calabria</div>
+                <div class="it-brand-tagline">{% translate "Apprenticeship management" %}</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock footer %}

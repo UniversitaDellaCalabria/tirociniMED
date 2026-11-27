@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Home" %}{% endblock title %}
+
+{% block content %}
+<h1>{% blocktranslate with name=user %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+<div class="alert alert-info" role="status">
+  <h2 class="alert-heading h4">{% translate "No apprenticeship" %}</h2>
+  <p class="mb-0">{% translate "You are not enrolled in any active apprenticeship. If you think this is an error, contact the apprenticeship office." %}</p>
+</div>
+{% endblock content %}

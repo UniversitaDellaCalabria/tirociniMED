@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Diary history" %}{% endblock title %}
+
+{% block content %}
+<nav class="breadcrumb-container" aria-label="{% translate 'Breadcrumb' %}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ area_url }}">{{ area_label }}</a><span class="separator">/</span></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Diary history" %}</li>
+  </ol>
+</nav>
+
+<h1>{% translate "Diary history" %}</h1>
+<p class="lead">{% translate "All the diary entries of your departments, with their status. Open an entry to see its full history." %}</p>
+
+<form method="get" action="{{ history_url }}" class="card mb-4" aria-labelledby="filters-title">
+  <div class="card-body">
+    <h2 id="filters-title" class="h5">{% translate "Filters" %}</h2>
+    <div class="row">
+      {% for field in form %}
+      <div class="col-12 col-md-6 col-lg-4 form-group">
+        <label for="{{ field.id_for_label }}" class="active">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="submit" class="btn btn-primary btn-sm">{% translate "Filter" %}</button>
+      <a class="btn btn-link btn-sm" href="{{ history_url }}">{% translate "Reset filters" %}</a>
+    </div>
+  </div>
+</form>
+
+<section aria-labelledby="results-title">
+  <h2 id="results-title" class="h4">
+    {% blocktranslate count counter=page.paginator.count %}{{ counter }} entry{% plural %}{{ counter }} entries{% endblocktranslate %}
+  </h2>
+  {% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table">
+      <caption>{% translate "Diary entries, most recent slots first." %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Slot" %}</th>
+          <th scope="col">{% translate "Student" %}</th>
+          <th scope="col">{% translate "Activity" %}</th>
+          <th scope="col">{% translate "Department" %}</th>
+          <th scope="col">{% translate "Status" %}</th>
+          <th scope="col">{% translate "Written by" %}</th>
+          <th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in page %}
+        {% with booking=entry.booking availability=entry.booking.availability %}
+        <tr>
+          <td class="text-nowrap"><time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j M Y" }}</time></td>
+          <th scope="row">{{ booking.enrollment.user }}</th>
+          <td>{{ availability.activity_department.activity.sector }}<span class="d-block small text-muted">{{ availability.activity_department.activity.apprenticeship.name }}</span></td>
+          <td>{{ availability.activity_department.department }}</td>
+          <td><span class="badge {{ entry.badge_class }}">{{ entry.get_status_display }}</span></td>
+          <td>{{ entry.created_by|default:"—" }}</td>
+          <td>
+            <a class="btn btn-outline-primary btn-sm" href="{% url diary_url_name booking.pk %}">
+              {% translate "Open" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user date=availability.date_start|date:"j F Y" %}the diary of {{ student }}, {{ date }}{% endblocktranslate %}</span>
+            </a>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="{% translate 'Pages of the results' %}">
+    {% if page.has_previous %}
+    <a class="btn btn-outline-primary btn-sm" href="?{% if filters %}{{ filters }}&amp;{% endif %}pagina={{ page.previous_page_number }}">{% translate "Previous page" %}</a>
+    {% endif %}
+    <span class="small" aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}
+    <a class="btn btn-outline-primary btn-sm" href="?{% if filters %}{{ filters }}&amp;{% endif %}pagina={{ page.next_page_number }}">{% translate "Next page" %}</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <p>{% translate "No diary entries match the filters." %}</p>
+  {% endif %}
+</section>
+{% endblock content %}

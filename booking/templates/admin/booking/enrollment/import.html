@@ -1,0 +1,78 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  {% if preview %}
+  {% component "unfold/components/card.html" with title=_("Preview") description=chosen %}
+    <p class="mb-4">
+      {% blocktranslate with enroll=preview.counts.enroll create=preview.counts.create enrolled=preview.counts.enrolled inactive=preview.counts.inactive error=preview.counts.error %}To enroll: <strong>{{ enroll }}</strong> · new users to create and enroll: <strong>{{ create }}</strong> · already enrolled: <strong>{{ enrolled }}</strong> · enrollment not active (unchanged): <strong>{{ inactive }}</strong> · rows with errors (skipped): <strong>{{ error }}</strong>.{% endblocktranslate %}
+    </p>
+    <div class="overflow-x-auto mb-4">
+      <table class="w-full text-sm border-collapse">
+        <caption class="sr-only">{% translate "Rows of the import" %}</caption>
+        <thead>
+          <tr class="text-left border-b border-base-200 dark:border-base-700">
+            <th scope="col" class="py-2 pr-3">{% translate "Row" %}</th>
+            <th scope="col" class="py-2 pr-3">{% translate "Codice fiscale" %}</th>
+            <th scope="col" class="py-2 pr-3">{% translate "Student" %}</th>
+            <th scope="col" class="py-2 pr-3">{% translate "Email" %}</th>
+            <th scope="col" class="py-2">{% translate "Outcome" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview.rows %}
+          <tr class="border-b border-base-200 dark:border-base-700 align-top">
+            <td class="py-2 pr-3">{{ row.line }}</td>
+            <td class="py-2 pr-3 font-mono">{{ row.taxpayer_id|default:"—" }}</td>
+            <td class="py-2 pr-3">{% if row.user %}{{ row.user }}{% else %}{{ row.last_name }} {{ row.first_name }}{% endif %}</td>
+            <td class="py-2 pr-3">{% if row.user %}{{ row.user.email|default:"—" }}{% else %}{{ row.email|default:"—" }}{% endif %}</td>
+            <td class="py-2 {% if row.is_error %}text-red-600 dark:text-red-400{% elif row.status == statuses.ENROLL or row.status == statuses.CREATE %}text-green-700 dark:text-green-400{% endif %}">
+              <strong>{{ row.status.label }}</strong>{% if row.message %}: {{ row.message }}{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if preview.to_save %}
+    <p class="mb-4 text-subtle">{% translate "Rows with errors are skipped. Existing users are not modified. New users are created without a password: they will access with the university login." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ confirm_form }}
+      <div class="flex flex-row gap-2">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" name="confirm" %}{% blocktranslate count counter=preview.to_save|length %}Enroll {{ counter }} student{% plural %}Enroll {{ counter }} students{% endblocktranslate %}{% endcomponent %}
+        {% component "unfold/components/button.html" with href=request.path variant="default" %}{% translate "Start again" %}{% endcomponent %}
+      </div>
+    </form>
+    {% else %}
+    <p class="mb-4">{% translate "There is no student to enroll." %}</p>
+    {% component "unfold/components/button.html" with href=request.path variant="default" %}{% translate "Start again" %}{% endcomponent %}
+    {% endif %}
+  {% endcomponent %}
+  {% else %}
+  <div class="max-w-3xl">
+  {% component "unfold/components/card.html" with title=title description=subtitle %}
+    {% if not can_create_users %}
+    <p class="mb-4 text-red-600 dark:text-red-400">{% translate "You are not allowed to create users: only students who already have a user can be enrolled." %}</p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="mb-4 text-red-600 dark:text-red-400" role="alert">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      {% for field in form.visible_fields %}
+        {% include "unfold/helpers/field.html" with field=field %}
+      {% endfor %}
+      <p class="mb-4 text-subtle">{% translate "Students are recognised by codice fiscale. Nothing is saved before the confirmation: the next page shows what will happen to each row." %}</p>
+      <div class="flex flex-row gap-2">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" %}{% translate "Preview" %}{% endcomponent %}
+        {% component "unfold/components/button.html" with href=back_url variant="default" %}{% translate "Cancel" %}{% endcomponent %}
+      </div>
+    </form>
+  {% endcomponent %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

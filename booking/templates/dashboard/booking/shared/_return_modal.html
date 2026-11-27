@@ -1,0 +1,28 @@
+{% load i18n static %}{% comment %}
+Modal to return a diary entry to the tutor with a required note. Needs `entry`.
+{% endcomment %}
+<div class="modal fade" tabindex="-1" id="return-entry-{{ entry.pk }}" aria-labelledby="return-entry-{{ entry.pk }}-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'manager:return' entry.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="return-entry-{{ entry.pk }}-title">{% translate "Return to the tutor" %}</h2>
+          <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+        </div>
+        <div class="modal-body">
+          <p>{% translate "The entry goes back to draft: the tutor will see your note and can change it." %}</p>
+          <div class="mb-0">
+            <label for="return-notes-{{ entry.pk }}" class="form-label">{% translate "Note for the tutor (required)" %}</label>
+            <textarea id="return-notes-{{ entry.pk }}" name="notes" class="form-control" rows="4" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+          <button type="submit" class="btn btn-success btn-sm">{% translate "Return to the tutor" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

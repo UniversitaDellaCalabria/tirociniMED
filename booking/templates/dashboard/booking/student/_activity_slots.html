@@ -1,0 +1,40 @@
+{% load i18n %}{% comment %}Bookable slots of one activity of the student dashboard. Needs `item`.{% endcomment %}
+{% if item.limit_reached %}
+<p class="mb-0">
+  {% blocktranslate count counter=item.activity.min_entries %}You already have {{ counter }} booking for this activity: the required attendances. You can book again if a booking is cancelled or you are absent.{% plural %}You already have {{ counter }} bookings for this activity: the required attendances. You can book again if a booking is cancelled or you are absent.{% endblocktranslate %}
+</p>
+{% elif item.slots %}
+<p class="small">
+  {% blocktranslate count counter=item.remaining %}You can make {{ counter }} more booking for this activity.{% plural %}You can make {{ counter }} more bookings for this activity.{% endblocktranslate %}
+</p>
+<ul class="list-unstyled mb-0">
+  {% for availability in item.slots %}
+  <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-bottom">
+    <div>
+      <time class="fw-semibold" datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>,
+      {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+      <span class="d-block">{{ availability.activity_department.department.name }}
+        <span class="small text-muted">· {{ availability.activity_department.department.site }}</span>
+      </span>
+      {% include "booking/shared/_manager.html" with activity_department=availability.activity_department %}
+      <span class="d-block small">
+        {% if availability.free %}
+        {% blocktranslate count counter=availability.free %}{{ counter }} free seat{% plural %}{{ counter }} free seats{% endblocktranslate %}
+        {% else %}
+        {% translate "Full" %}
+        {% endif %}
+      </span>
+    </div>
+    <form method="post" action="{% url 'booking:student_book' availability.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm {% if availability.free %}btn-success{% else %}btn-outline-primary{% endif %}">
+        {% if availability.free %}{% translate "Book" %}{% else %}{% translate "Join the waiting list" %}{% endif %}
+        <span class="visually-hidden">{% blocktranslate with date=availability.date_start|date:"j F Y" department=availability.activity_department.department %}on {{ date }}, {{ department }}{% endblocktranslate %}</span>
+      </button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="mb-0">{% translate "There are no slots you can book at the moment." %}</p>
+{% endif %}

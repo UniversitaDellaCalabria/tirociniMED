@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Log in" %}{% endblock title %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-5">
+    <h1 class="mb-4">{% translate "Log in" %}</h1>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">
+      {% for error in form.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}" class="active">{{ field.label }}</label>
+        <input type="{% if field.name == 'password' %}password{% else %}text{% endif %}"
+               class="form-control{% if field.errors %} is-invalid{% endif %}"
+               id="{{ field.id_for_label }}" name="{{ field.html_name }}"
+               value="{% if field.name != 'password' %}{{ field.value|default:'' }}{% endif %}"
+               autocomplete="{% if field.name == 'password' %}current-password{% else %}username{% endif %}"
+               required
+               {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}>
+        {% if field.errors %}
+        <div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-success w-100">{% translate "Log in" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock content %}

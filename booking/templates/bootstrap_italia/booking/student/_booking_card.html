@@ -1,0 +1,77 @@
+{% load i18n static %}
+{% with availability=booking.availability activity_department=booking.availability.activity_department %}
+<li class="card-wrapper pb-0 mb-3">
+  <div class="card card-bg no-after">
+    <div class="card-body">
+      <h3 class="card-title h5 mb-1">
+        <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>
+      </h3>
+      <p class="mb-2">
+        {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+        · {{ activity_department.activity.sector }}
+        · {{ activity_department.department.name }}
+        <span class="d-block small text-muted">{{ activity_department.department.site }}</span>
+        {% include "booking/shared/_manager.html" with activity_department=activity_department %}
+      </p>
+      <p class="mb-2">
+        <span class="visually-hidden">{% translate "Status:" %}</span>
+        <span class="badge {{ booking.badge_class }}">{{ booking.get_status_display }}</span>
+      </p>
+
+      {% if actions %}
+        {% if booking.can_cancel %}
+        <p class="small mb-3">
+          {% translate "Can be cancelled until" %}
+          <time datetime="{{ availability.cancellation_deadline|date:'c' }}">{{ availability.cancellation_deadline|date:"j F Y, H:i" }}</time>
+        </p>
+        {% else %}
+        <p class="small mb-3">{% translate "The deadline to cancel this booking has passed." %}</p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if booking.is_queued %}
+          <form method="post" action="{% url 'booking:student_confirm' booking.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">
+              {% translate "Take a free seat" %}
+              <span class="visually-hidden">{% blocktranslate with date=availability.date_start|date:"j F Y" department=activity_department.department %}on {{ date }}, {{ department }}{% endblocktranslate %}</span>
+            </button>
+          </form>
+          {% endif %}
+          {% if booking.can_cancel %}
+          <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-booking-{{ booking.pk }}">
+            {% translate "Cancel booking" %}
+            <span class="visually-hidden">{% blocktranslate with date=availability.date_start|date:"j F Y" department=activity_department.department %}on {{ date }}, {{ department }}{% endblocktranslate %}</span>
+          </button>
+          {% endif %}
+        </div>
+
+        {% if booking.can_cancel %}
+        <div class="modal fade" tabindex="-1" id="cancel-booking-{{ booking.pk }}" aria-labelledby="cancel-booking-{{ booking.pk }}-title" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2 class="modal-title h5" id="cancel-booking-{{ booking.pk }}-title">{% translate "Cancel booking" %}</h2>
+                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}">
+                  <svg class="icon" aria-hidden="true"><use href="{% static 'svg/sprites.svg' %}#it-close"></use></svg>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p>{% blocktranslate with date=availability.date_start|date:"l j F Y" department=activity_department.department %}Do you want to cancel the booking of {{ date }} in {{ department }}?{% endblocktranslate %}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">{% translate "Keep the booking" %}</button>
+                <form method="post" action="{% url 'booking:student_cancel' booking.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">{% translate "Cancel booking" %}</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</li>
+{% endwith %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manager area" %}{% endblock title %}
+
+{% block content %}
+<h1>{% translate "Manager area" %}</h1>
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'manager:history' %}">{% translate "Diary history" %}</a></p>
+<p class="lead">{% translate "Review the diary entries written by the tutors of your departments." %}</p>
+
+<div class="row">
+  <div class="col-12 col-lg-3 mb-4">
+    <nav class="page-index link-list-wrapper" aria-labelledby="page-index-title">
+      <h2 id="page-index-title" class="h6 text-uppercase">{% translate "On this page" %}</h2>
+      <ul class="link-list">
+        <li><a class="list-item" href="#to-take"><span>{% translate "To take in charge" %}</span> <span class="badge counter-badge">{{ to_take_count }}</span></a></li>
+        <li><a class="list-item" href="#taken"><span>{% translate "Taken in charge by me" %}</span> <span class="badge counter-badge">{{ taken_count }}</span></a></li>
+        <li><a class="list-item" href="#validated"><span>{% translate "Recently validated" %}</span> <span class="badge counter-badge">{{ validated_count }}</span></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="col-12 col-lg-9">
+    <section id="to-take" class="section-anchor" aria-labelledby="to-take-title">
+      <h2 id="to-take-title" class="h3">{% translate "To take in charge" %}</h2>
+      <p>{% translate "Entries sent for review by the tutors. Take an entry in charge to validate it or return it: from then on the tutor can no longer withdraw it." %}</p>
+      {% if to_take %}
+      <ul class="list-unstyled mb-0">
+        {% for entry in to_take %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "No diary entries waiting to be taken in charge." %}</p>
+      {% endif %}
+    </section>
+
+    <section id="taken" class="section-anchor" aria-labelledby="taken-title">
+      <h2 id="taken-title" class="h3">{% translate "Taken in charge by me" %}</h2>
+      {% if taken %}
+      <ul class="list-unstyled mb-0">
+        {% for entry in taken %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "No diary entries taken in charge." %}</p>
+      {% endif %}
+    </section>
+
+    <section id="validated" class="section-anchor" aria-labelledby="validated-title">
+      <h2 id="validated-title" class="h3">{% translate "Recently validated" %}</h2>
+      <p>{% blocktranslate count days=recent_days %}Entries validated in the last {{ days }} day.{% plural %}Entries validated in the last {{ days }} days.{% endblocktranslate %}</p>
+      {% if validated %}
+      <ul class="list-unstyled mb-0">
+        {% for entry in validated %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "No recently validated entries." %}</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock content %}

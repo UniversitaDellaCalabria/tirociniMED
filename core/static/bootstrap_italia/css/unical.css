@@ -1,0 +1,360 @@
+/* ==========================================================================
+   Gestione Tirocini - Identità visiva Università della Calabria
+   Applied on top of Bootstrap Italia (design-django-theme), loaded by base.html.
+   Colours keep WCAG AA contrast: white on red 6.9:1, red on light grey 6.2:1.
+   The focus outline of Bootstrap Italia is kept unchanged (accessibility).
+   ========================================================================== */
+
+:root {
+    --unical-red: #b71918;
+    --unical-red-dark: #961413;
+    --unical-dark: #383838;
+    --unical-navbar-bg: #f2f2f2;
+    --unical-menu-inactive: #444444;
+    --unical-light-bg: #f8f9fa;
+    --unical-border-color: #e0e0e0;
+}
+
+/* ==========================================================================
+   1. HEADER
+   ========================================================================== */
+.it-header-slim-wrapper {
+    background-color: var(--unical-dark);
+}
+
+.it-header-slim-wrapper a,
+.it-header-slim-wrapper .navbar-brand {
+    color: #ffffff;
+}
+
+.it-header-center-wrapper {
+    background: linear-gradient(135deg, var(--unical-red) 0%, #8e100f 100%);
+}
+
+.it-header-center-wrapper .it-brand-title {
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+/* ==========================================================================
+   2. MAIN MENU
+   ========================================================================== */
+.it-header-navbar-wrapper,
+.it-header-navbar-wrapper .navbar {
+    background: var(--unical-navbar-bg);
+}
+
+.it-header-navbar-wrapper {
+    border-bottom: 1px solid var(--unical-border-color);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* Desktop: the menu is a bar; on mobile it is the theme off-canvas panel. */
+@media (min-width: 992px) {
+    .it-header-navbar-wrapper .navbar-collapsable,
+    .it-header-navbar-wrapper .menu-wrapper {
+        background: var(--unical-navbar-bg);
+    }
+}
+
+/* Same specificity as the theme rule that makes the links white, plus one class. */
+.it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link {
+    color: var(--unical-menu-inactive);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-bottom: 3px solid transparent;
+    transition: color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+.it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link:hover,
+.it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link.active,
+.it-header-navbar-wrapper .navbar .navbar-collapsable .navbar-nav li a.nav-link[aria-current="page"] {
+    color: var(--unical-red);
+    border-bottom-color: var(--unical-red);
+}
+
+/* Mobile menu toggler */
+.it-header-navbar-wrapper .custom-navbar-toggler .icon {
+    fill: var(--unical-dark);
+}
+
+/* ==========================================================================
+   3. BUTTONS
+   Neutral light grey buttons; green (.btn-success) for confirming actions;
+   red (.btn-danger / .btn-outline-danger) only for destructive ones.
+   Borders keep a 3:1 contrast with the white page (WCAG 1.4.11).
+   ========================================================================== */
+.btn-primary {
+    --bs-btn-color: #1a1a1a;
+    --bs-btn-bg: #eceff3;
+    --bs-btn-border-color: #8c97a2;
+    --bs-btn-hover-color: #1a1a1a;
+    --bs-btn-hover-bg: #dde2e8;
+    --bs-btn-hover-border-color: #6b7783;
+    --bs-btn-active-color: #1a1a1a;
+    --bs-btn-active-bg: #d0d6dd;
+    --bs-btn-active-border-color: #6b7783;
+    --bs-btn-disabled-color: #5c6f82;
+    --bs-btn-disabled-bg: #eceff3;
+    --bs-btn-disabled-border-color: #c5ccd3;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #1a1a1a;
+    --bs-btn-border-color: #8c97a2;
+    --bs-btn-hover-color: #1a1a1a;
+    --bs-btn-hover-bg: #eceff3;
+    --bs-btn-hover-border-color: #6b7783;
+    --bs-btn-active-color: #1a1a1a;
+    --bs-btn-active-bg: #dde2e8;
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1px #8c97a2;
+    font-weight: 600;
+}
+
+.btn-success {
+    font-weight: 600;
+}
+
+.btn-link {
+    color: var(--unical-dark);
+}
+
+/* Log in / log out buttons on the dark slim header */
+.it-access-top-wrapper .btn-primary {
+    --bs-btn-bg: #f2f2f2;
+    --bs-btn-border-color: #f2f2f2;
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+}
+
+/* ==========================================================================
+   4. CONTENT COMPONENTS
+   ========================================================================== */
+/* Page headings */
+main h1 {
+    color: var(--unical-dark);
+    font-weight: 700;
+}
+
+/* Breadcrumb links */
+.breadcrumb-container .breadcrumb-item a {
+    color: var(--unical-red);
+}
+
+/* Cards: red accent on the left, as the Ateneo action boxes */
+main .card-wrapper .card.card-bg {
+    border-left: 4px solid var(--unical-red);
+    border-radius: 6px;
+}
+
+/* Badges and progress bars */
+.badge.bg-primary {
+    background-color: var(--unical-red) !important;
+}
+
+/* Counters (page index, section titles): neutral, white on dark grey.
+   The theme colours every span in .link-list links: keep the badge text white. */
+.badge.counter-badge {
+    background-color: #5c6f82;
+    color: #ffffff;
+}
+
+.link-list .list-item .badge,
+.link-list .list-item .badge span {
+    color: #ffffff;
+}
+
+.progress .progress-bar {
+    background-color: var(--unical-red);
+}
+
+/* Tabs */
+.nav-tabs .nav-link.active {
+    color: var(--unical-red);
+    border-bottom-color: var(--unical-red);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--unical-red-dark);
+}
+
+/* Accordion */
+.accordion .accordion-button {
+    color: var(--unical-dark);
+}
+
+.accordion .accordion-button:not(.collapsed) {
+    color: var(--unical-red);
+}
+
+/* Page index (left column) */
+.page-index .link-list .list-item {
+    color: var(--unical-menu-inactive);
+    border-left: 3px solid transparent;
+}
+
+.page-index .link-list .list-item:hover {
+    color: var(--unical-red);
+    border-left-color: var(--unical-red);
+}
+
+/* Callouts */
+.callout {
+    border-left: 4px solid var(--unical-red);
+    background-color: var(--unical-light-bg);
+}
+
+.callout .callout-title {
+    color: var(--unical-dark);
+}
+
+.callout .callout-title .icon {
+    fill: var(--unical-red);
+}
+
+/* Form fields: red border on focus (the theme focus outline is kept) */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--unical-red);
+}
+
+.form-check-input:checked {
+    background-color: var(--unical-red);
+    border-color: var(--unical-red);
+}
+
+/* ==========================================================================
+   5. FOOTER
+   ========================================================================== */
+.it-footer .it-footer-main {
+    background-color: var(--unical-dark);
+}
+
+.it-footer .it-footer-main .it-brand-wrapper a,
+.it-footer .it-footer-main .it-brand-title,
+.it-footer .it-footer-main .it-brand-tagline {
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   6. SPACING
+   More air between the page elements.
+   ========================================================================== */
+main.container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+main h1 {
+    margin-bottom: 1rem;
+}
+
+main section {
+    margin-bottom: 3rem;
+}
+
+main section > h2,
+main section > .h3,
+main h2.h3,
+main h2.h4 {
+    margin-bottom: 1.25rem;
+}
+
+main .card-wrapper {
+    margin-bottom: 1.5rem;
+}
+
+main .card .card-body {
+    padding: 1.5rem;
+}
+
+main .card .card-title {
+    margin-bottom: 0.75rem;
+}
+
+main ul.list-unstyled > li {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+main .card ul.list-unstyled > li {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+main .d-flex.gap-2 {
+    gap: 0.75rem !important;
+}
+
+main .tab-content {
+    padding-top: 1.5rem !important;
+}
+
+main .accordion-body {
+    padding: 1.25rem 1.5rem;
+}
+
+main .form-group {
+    margin-bottom: 1.5rem;
+}
+
+main fieldset legend {
+    margin-bottom: 0.5rem;
+}
+
+main .table > :not(caption) > * > * {
+    padding: 0.85rem 0.75rem;
+}
+
+.page-index .link-list .list-item {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+
+/* ==========================================================================
+   COLLAPSIBLE PANELS (native <details class="panel">, no JavaScript)
+   Used inside the activity cards of the student page.
+   ========================================================================== */
+.panel {
+    border: 1px solid #d9dde3;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-top: 0.75rem;
+}
+
+.panel > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.panel > summary::-webkit-details-marker {
+    display: none;
+}
+
+.panel > summary::after {
+    content: "▾";
+    color: #5c6f82;
+    transition: transform 0.15s ease;
+}
+
+.panel[open] > summary::after {
+    transform: rotate(180deg);
+}
+
+.panel > summary:hover {
+    background: #f6f7f9;
+}
+
+.panel-body {
+    border-top: 1px solid #d9dde3;
+    padding: 0.75rem 1rem;
+}

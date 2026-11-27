@@ -1,0 +1,10 @@
+{% comment %}
+Summary tile linked to a page section. Include with: href, icon, label, value
+and optionally hint.
+{% endcomment %}<li>
+  <a class="unical-tile" href="{{ href }}">
+    <span class="unical-tile-label">{% include "core/_icon.html" with name=icon %}{{ label }}</span>
+    <span class="unical-tile-value">{{ value }}</span>
+    {% if hint %}<span class="unical-tile-hint">{{ hint }}</span>{% endif %}
+  </a>
+</li>

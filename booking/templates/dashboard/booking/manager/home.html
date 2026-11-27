@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manager area" %}{% endblock title %}
+
+{% block content %}
+<h1>{% translate "Manager area" %}</h1>
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'manager:history' %}">{% translate "Diary history" %}</a></p>
+<p class="lead">{% translate "Review the diary entries written by the tutors of your departments." %}</p>
+
+<nav aria-label="{% translate 'On this page' %}">
+  <ul class="unical-tiles">
+    {% include "core/_tile.html" with href="#to-take" icon="clipboard-check" label=_("To take in charge") value=to_take_count %}
+    {% include "core/_tile.html" with href="#taken" icon="notebook" label=_("Taken in charge by me") value=taken_count %}
+    {% include "core/_tile.html" with href="#validated" icon="certificate" label=_("Recently validated") value=validated_count %}
+  </ul>
+</nav>
+
+  <section id="to-take" class="section-anchor" aria-labelledby="to-take-title">
+    <h2 id="to-take-title" class="h3">{% translate "To take in charge" %}</h2>
+    <p>{% translate "Entries sent for review by the tutors. Take an entry in charge to validate it or return it: from then on the tutor can no longer withdraw it." %}</p>
+    {% if to_take %}
+    <ul class="list-unstyled mb-0">
+      {% for entry in to_take %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+    </ul>
+    {% else %}
+    <p>{% translate "No diary entries waiting to be taken in charge." %}</p>
+    {% endif %}
+  </section>
+
+  <section id="taken" class="section-anchor" aria-labelledby="taken-title">
+    <h2 id="taken-title" class="h3">{% translate "Taken in charge by me" %}</h2>
+    {% if taken %}
+    <ul class="list-unstyled mb-0">
+      {% for entry in taken %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+    </ul>
+    {% else %}
+    <p>{% translate "No diary entries taken in charge." %}</p>
+    {% endif %}
+  </section>
+
+  <section id="validated" class="section-anchor" aria-labelledby="validated-title">
+    <h2 id="validated-title" class="h3">{% translate "Recently validated" %}</h2>
+    <p>{% blocktranslate count days=recent_days %}Entries validated in the last {{ days }} day.{% plural %}Entries validated in the last {{ days }} days.{% endblocktranslate %}</p>
+    {% if validated %}
+    <ul class="list-unstyled mb-0">
+      {% for entry in validated %}{% if entry.group_entries %}{% include "booking/manager/_review_group.html" %}{% else %}{% include "booking/manager/_review_entry.html" %}{% endif %}{% endfor %}
+    </ul>
+    {% else %}
+    <p>{% translate "No recently validated entries." %}</p>
+    {% endif %}
+  </section>
+
+{% endblock content %}

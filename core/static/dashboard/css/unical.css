@@ -1,0 +1,634 @@
+/* ==========================================================================
+   Gestione Tirocini - "dashboard" theme: Tabler restyled in a modern, light
+   look (Inter, soft cards, light sidebar), with the Università della Calabria
+   red as accent. Conventions shared with the bootstrap_italia theme: neutral
+   buttons, green (.btn-success) for confirming actions, red only for
+   destructive ones. All text/background pairs are WCAG AA; focus is visible.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../../vendor/inter/inter-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../../vendor/inter/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root,
+[data-bs-theme="light"] {
+    --unical-red: #b71918;
+    --unical-red-dark: #961413;
+    --unical-red-soft: #fdf2f2;
+    --unical-text: #101828;
+    --unical-muted: #475467;
+    --unical-border: #e4e7ec;
+    --unical-bg: #f7f8fa;
+    --unical-radius: 12px;
+    --unical-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+
+    --tblr-font-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --tblr-body-font-family: var(--tblr-font-sans-serif);
+    --tblr-body-color: var(--unical-text);
+    --tblr-body-bg: var(--unical-bg);
+    --tblr-border-color: var(--unical-border);
+    --tblr-border-radius: 8px;
+    --tblr-primary: #b71918;
+    --tblr-primary-rgb: 183, 25, 24;
+    --tblr-primary-fg: #ffffff;
+    --tblr-primary-darken: #961413;
+    --tblr-primary-lt: #fdf2f2;
+    --tblr-link-color: #961413;
+    --tblr-link-color-rgb: 150, 20, 19;
+    --tblr-link-hover-color: #7c1514;
+    --tblr-link-hover-color-rgb: 124, 21, 20;
+}
+
+body {
+    font-family: var(--tblr-font-sans-serif);
+    background-color: var(--unical-bg);
+    color: var(--unical-text);
+    font-size: var(--unical-fs-base);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users (WCAG 2.4.7). */
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid #f79009;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.unical-skiplink {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background: #ffffff;
+    color: var(--unical-text);
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.unical-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+}
+
+.btn .unical-icon {
+    margin-right: 0.35rem;
+}
+
+/* ==========================================================================
+   SIDEBAR (light)
+   ========================================================================== */
+.unical-sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid var(--unical-border);
+    box-shadow: none;
+}
+
+.unical-sidebar .navbar-toggler {
+    border: 1px solid var(--unical-border);
+    color: var(--unical-text);
+    padding: 0.4rem;
+}
+
+.unical-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0.75rem;
+    color: var(--unical-text) !important;
+    text-decoration: none;
+}
+
+.unical-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    background: var(--unical-red);
+    color: #ffffff;
+}
+
+.unical-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.unical-brand-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.unical-brand-subtitle {
+    font-size: var(--unical-fs-xs);
+    color: var(--unical-muted);
+}
+
+.unical-nav {
+    gap: 0.15rem;
+    padding: 0.5rem 0.5rem 1rem;
+}
+
+.unical-sidebar .unical-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--unical-muted);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+}
+
+.unical-sidebar .unical-nav .nav-link:hover {
+    color: var(--unical-text);
+    background: #f2f4f7;
+}
+
+.unical-sidebar .unical-nav .nav-link.active,
+.unical-sidebar .unical-nav .nav-link[aria-current="page"] {
+    color: var(--unical-red-dark);
+    background: var(--unical-red-soft);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--unical-red);
+}
+
+/* ==========================================================================
+   TOPBAR
+   ========================================================================== */
+.unical-topbar {
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid var(--unical-border);
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: saturate(180%) blur(8px);
+}
+
+.unical-topbar-area {
+    font-weight: 600;
+    color: var(--unical-muted);
+}
+
+.unical-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.unical-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--unical-red-soft);
+    color: var(--unical-red-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.btn-primary,
+.btn-outline-primary {
+    --tblr-btn-color: #344054;
+    --tblr-btn-bg: #ffffff;
+    --tblr-btn-border-color: #8c97a2;
+    --tblr-btn-hover-color: #101828;
+    --tblr-btn-hover-bg: #f2f4f7;
+    --tblr-btn-hover-border-color: #667085;
+    --tblr-btn-active-color: #101828;
+    --tblr-btn-active-bg: #eaecf0;
+    --tblr-btn-active-border-color: #667085;
+    color: #344054;
+    background-color: #ffffff;
+    border-color: #8c97a2;
+}
+
+.btn-primary:hover,
+.btn-outline-primary:hover {
+    color: #101828;
+    background-color: #f2f4f7;
+}
+
+.btn-link {
+    color: var(--unical-muted);
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   CONTENT
+   ========================================================================== */
+.page-body {
+    margin-top: 1.75rem;
+    margin-bottom: 2rem;
+}
+
+main h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--unical-text);
+    margin-bottom: 0.5rem;
+}
+
+main h2,
+main .h3 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+main .lead {
+    color: var(--unical-muted);
+    font-size: var(--unical-fs-md);
+}
+
+/* Every page section is a white panel, with its title as header, so the
+   sections stand out from the page background. */
+main section {
+    background: #ffffff;
+    border: 1px solid var(--unical-border);
+    border-radius: var(--unical-radius);
+    box-shadow: var(--unical-shadow);
+    padding: 0 1.5rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+main section > h2:first-child {
+    margin: 0 -1.5rem 1.25rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--unical-border);
+    font-size: var(--unical-fs-lg);
+}
+
+/* Cards inside a section: lighter, no shadow (no "box in a box"). */
+main section .card {
+    box-shadow: none;
+    background: #fcfcfd;
+}
+
+/* The summary was already a card: inside its panel it needs no frame. */
+main #summary .card {
+    border: 0;
+    background: transparent;
+}
+
+main #summary .card .card-body {
+    padding: 0;
+}
+
+/* Tables and panels already have their own frame: keep it subtle. */
+main section .table-responsive {
+    border: 1px solid var(--unical-border);
+    border-radius: 8px;
+}
+
+main section > :last-child {
+    margin-bottom: 0;
+}
+
+.section-anchor {
+    scroll-margin-top: 5rem;
+}
+
+main .card {
+    border: 1px solid var(--unical-border);
+    border-radius: var(--unical-radius);
+    box-shadow: var(--unical-shadow);
+}
+
+main .card .card-body {
+    padding: 1.25rem 1.5rem;
+}
+
+main ul.list-unstyled > li {
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+}
+
+.breadcrumb {
+    font-size: var(--unical-fs-sm);
+    margin-bottom: 0.75rem;
+}
+
+.breadcrumb a {
+    color: var(--unical-muted);
+}
+
+/* Summary tiles (they also work as the in-page index). */
+.unical-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 0;
+    list-style: none;
+}
+
+.unical-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 1rem 1.25rem;
+    background: #ffffff;
+    border: 1px solid var(--unical-border);
+    border-radius: var(--unical-radius);
+    box-shadow: var(--unical-shadow);
+    color: var(--unical-text);
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+a.unical-tile:hover {
+    border-color: #d0d5dd;
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+    color: var(--unical-text);
+}
+
+.unical-tile-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--unical-fs-sm);
+    font-weight: 600;
+    color: var(--unical-muted);
+}
+
+.unical-tile-label .unical-icon {
+    color: var(--unical-red);
+}
+
+.unical-tile-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.unical-tile-hint {
+    font-size: var(--unical-fs-sm);
+    color: var(--unical-muted);
+}
+
+/* Soft badges: light background, dark text of the same hue (AA contrast). */
+.badge {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.3em 0.7em;
+}
+
+.badge.bg-success { background-color: #ecfdf3 !important; color: #067647 !important; }
+.badge.bg-danger { background-color: #fef3f2 !important; color: #b42318 !important; }
+.badge.bg-warning { background-color: #fffaeb !important; color: #93370d !important; }
+.badge.bg-info { background-color: #eff8ff !important; color: #175cd3 !important; }
+.badge.bg-secondary { background-color: #f2f4f7 !important; color: #344054 !important; }
+.badge.bg-primary { background-color: var(--unical-red-soft) !important; color: var(--unical-red-dark) !important; }
+
+.badge.counter-badge {
+    background-color: #f2f4f7;
+    color: #344054;
+}
+
+.progress {
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: #eaecf0;
+}
+
+.progress .progress-bar {
+    background-color: var(--unical-red);
+    border-radius: 999px;
+}
+
+.table thead th {
+    font-size: var(--unical-fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--unical-muted);
+    background: #f9fafb;
+}
+
+.table caption {
+    color: var(--unical-muted);
+}
+
+.nav-tabs .nav-link {
+    color: var(--unical-muted);
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--unical-red-dark);
+    border-bottom-color: var(--unical-red);
+}
+
+.accordion-item {
+    border-color: var(--unical-border);
+}
+
+.accordion-item:first-of-type {
+    border-top-left-radius: var(--unical-radius);
+    border-top-right-radius: var(--unical-radius);
+}
+
+.accordion-item:last-of-type {
+    border-bottom-left-radius: var(--unical-radius);
+    border-bottom-right-radius: var(--unical-radius);
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: #b9c0c9;
+}
+
+.form-check-input:checked {
+    background-color: var(--unical-red);
+    border-color: var(--unical-red);
+}
+
+.alert {
+    border-radius: var(--unical-radius);
+}
+
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 20px 24px -4px rgba(16, 24, 40, 0.08), 0 8px 8px -4px rgba(16, 24, 40, 0.03);
+}
+
+.apprenticeship-card dt {
+    font-size: var(--unical-fs-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--unical-muted);
+}
+
+.apprenticeship-card dd {
+    font-size: var(--unical-fs-md);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.footer {
+    color: var(--unical-muted);
+}
+
+.footer a {
+    color: var(--unical-muted);
+}
+
+/* ==========================================================================
+   COLLAPSIBLE PANELS (native <details class="panel">, no JavaScript)
+   Used inside the activity cards of the student page.
+   ========================================================================== */
+.panel {
+    border: 1px solid #d9dde3;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-top: 0.75rem;
+}
+
+.panel > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.panel > summary::-webkit-details-marker {
+    display: none;
+}
+
+.panel > summary::after {
+    content: "▾";
+    color: #5c6f82;
+    transition: transform 0.15s ease;
+}
+
+.panel[open] > summary::after {
+    transform: rotate(180deg);
+}
+
+.panel > summary:hover {
+    background: #f6f7f9;
+}
+
+.panel-body {
+    border-top: 1px solid #d9dde3;
+    padding: 0.75rem 1rem;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Typography: one scale for the whole theme                           */
+/* ------------------------------------------------------------------ */
+/* Tabler's defaults are very small (h5 12px, h6 10px, small buttons    */
+/* 12px) and "small" is relative (0.875em), so nested small text shrinks */
+/* again. Here every size comes from a fixed rem scale and nothing goes */
+/* below --unical-fs-xs (13px).                                         */
+
+:root {
+    --unical-fs-xs: 0.8125rem;   /* 13px: table headers, labels in caps */
+    --unical-fs-sm: 0.875rem;    /* 14px: secondary text, small buttons */
+    --unical-fs-base: 0.9375rem; /* 15px: body text, controls, buttons */
+    --unical-fs-md: 1rem;        /* 16px: card titles */
+    --unical-fs-lg: 1.125rem;    /* 18px: subsection titles */
+    --unical-fs-xl: 1.375rem;    /* 22px: section titles */
+
+    --tblr-body-font-size: var(--unical-fs-base);
+    --tblr-font-size-h1: 1.75rem;
+    --tblr-font-size-h2: var(--unical-fs-xl);
+    --tblr-font-size-h3: var(--unical-fs-lg);
+    --tblr-font-size-h4: var(--unical-fs-md);
+    --tblr-font-size-h5: var(--unical-fs-md);
+    --tblr-font-size-h6: var(--unical-fs-base);
+}
+
+/* Fixed size: small text inside small text does not shrink again. */
+small,
+.small {
+    font-size: var(--unical-fs-sm);
+}
+
+.badge {
+    --tblr-badge-font-size: var(--unical-fs-xs);
+}
+
+.btn {
+    --tblr-btn-font-size: var(--unical-fs-base);
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+    --tblr-btn-font-size: var(--unical-fs-sm);
+}
+
+.form-control,
+.form-select {
+    --tblr-control-font-size: var(--unical-fs-base);
+}
+
+.form-control-sm,
+.form-select-sm {
+    --tblr-control-font-size: var(--unical-fs-sm);
+}
+
+.form-label,
+.form-check-label {
+    font-size: var(--unical-fs-sm);
+}
+
+.table {
+    font-size: var(--unical-fs-base);
+}
+
+.page-pretitle {
+    font-size: var(--unical-fs-xs);
+}
+
+.card-subtitle,
+.dropdown-item,
+.nav-link {
+    font-size: var(--unical-fs-sm);
+}

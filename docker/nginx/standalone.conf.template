@@ -1,0 +1,64 @@
+# nginx exposed directly on the internet: HTTP only for the Let's Encrypt
+# challenge and the redirect, everything else over HTTPS.
+# ${NGINX_HOST} is replaced by the nginx image (envsubst) at start-up.
+
+upstream django {
+    server web:8000;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${NGINX_HOST};
+
+    # Certbot (webroot) on the host writes the challenge files here.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${NGINX_HOST};
+
+    # The whole /etc/letsencrypt of the host is mounted: live/ contains
+    # symlinks to archive/, and a renewed certificate is used after
+    # "nginx -s reload" without recreating the container.
+    ssl_certificate     /etc/letsencrypt/live/${NGINX_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${NGINX_HOST}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    server_tokens off;
+    # Enrollment import accepts files up to 2 MB.
+    client_max_body_size 5m;
+
+    location /static/ {
+        alias /app/static/;
+        expires 7d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    location / {
+        include uwsgi_params;
+        uwsgi_pass django;
+        # Django trusts this header (DJANGO_SECURE_PROXY_SSL_HEADER=1):
+        # always set here, never taken from the client.
+        uwsgi_param HTTP_X_FORWARDED_PROTO https;
+        uwsgi_param HTTP_X_FORWARDED_FOR $proxy_add_x_forwarded_for;
+        uwsgi_read_timeout 120s;
+    }
+}

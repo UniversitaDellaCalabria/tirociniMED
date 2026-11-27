@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% load i18n unfold %}
+{% comment %}
+Admin dashboard (django-unfold): counters from core.admin_dashboard, today's
+slots and the recent actions. Overrides unfold/templates/admin/index.html.
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for kpi in kpis %}
+      {% component "unfold/components/card.html" with href=kpi.link %}
+        {% component "unfold/components/text.html" %}{{ kpi.title }}{% endcomponent %}
+        {% component "unfold/components/title.html" %}{{ kpi.value }}{% endcomponent %}
+        {% if kpi.description %}
+          {% component "unfold/components/text.html" with class="text-subtle" %}{{ kpi.description }}{% endcomponent %}
+        {% endif %}
+      {% endcomponent %}
+    {% endfor %}
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-6">
+    <div class="flex flex-col gap-4 grow">
+      {% if today_slots.rows %}
+        {% component "unfold/components/table.html" with table=today_slots title=_("Slots today") %}{% endcomponent %}
+      {% else %}
+        {% component "unfold/components/card.html" with title=_("Slots today") %}
+          {% component "unfold/components/text.html" %}{% translate "There are no slots today." %}{% endcomponent %}
+        {% endcomponent %}
+      {% endif %}
+    </div>
+    {% include "unfold/helpers/history.html" %}
+  </div>
+</div>
+{% endblock %}

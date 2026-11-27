@@ -1,0 +1,8 @@
+{% load i18n %}{% comment %}
+Period badge of an apprenticeship. Include with item_period = one of
+views.PERIOD_* ("upcoming", "in_progress", "ended").
+{% endcomment %}
+<span class="visually-hidden">{% translate "Period:" %}</span>
+{% if item_period == "ended" %}<span class="badge bg-secondary">{% translate "Ended" %}</span>
+{% elif item_period == "upcoming" %}<span class="badge bg-info text-dark">{% translate "Not started yet" %}</span>
+{% else %}<span class="badge bg-success">{% translate "In progress" %}</span>{% endif %}

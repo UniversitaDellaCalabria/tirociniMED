@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "My apprenticeships" %}{% endblock title %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+  .apprenticeship-card dt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5c6f82; }
+  .apprenticeship-card dd { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .apprenticeship-card .card-title a { text-decoration: none; }
+  .apprenticeship-card .card-title a:hover { text-decoration: underline; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<h1>{% translate "My apprenticeships" %}</h1>
+
+{% if enrollments %}
+<p class="mb-4">{% translate "Choose the apprenticeship to open. Ended apprenticeships stay available to consult activities, bookings and diary." %}</p>
+
+{% for group_title, group, group_period in groups %}
+{% if group %}
+<section class="mb-5" aria-labelledby="group-{{ group_period }}">
+  <h2 id="group-{{ group_period }}" class="h4 mb-3">{{ group_title }} <span class="badge counter-badge">{{ group|length }}</span></h2>
+  <ul class="row g-4 list-unstyled mb-0">
+    {% for enrollment in group %}
+    {% with apprenticeship=enrollment.apprenticeship %}
+    <li class="col-12 col-md-6 col-lg-4">
+      <div class="card-wrapper h-100 pb-0">
+        <div class="card card-bg no-after h-100 apprenticeship-card">
+          <div class="card-body d-flex flex-column">
+            <p class="mb-2">{% include "booking/student/_period_badge.html" with item_period=group_period %}</p>
+            <h3 class="card-title h5 mb-3">
+              {# stretched-link: the whole card is clickable, with a single link for screen readers #}
+              <a class="stretched-link" href="{% url 'booking:student_dashboard' apprenticeship.pk %}">{{ apprenticeship.name }}</a>
+            </h3>
+            <dl class="mb-0">
+              <dt>{% translate "Period" %}</dt>
+              <dd>
+                <time datetime="{{ apprenticeship.date_start|date:'Y-m-d' }}">{{ apprenticeship.date_start|date:"j M Y" }}</time>
+                –
+                <time datetime="{{ apprenticeship.date_end|date:'Y-m-d' }}">{{ apprenticeship.date_end|date:"j M Y" }}</time>
+              </dd>
+              <div class="row">
+                <div class="col-4">
+                  <dt>{% translate "Year" %}</dt>
+                  <dd>{{ apprenticeship.year }}</dd>
+                </div>
+                <div class="col-4">
+                  <dt>{% translate "Semester" %}</dt>
+                  <dd>{{ apprenticeship.get_semester_display|capfirst }}</dd>
+                </div>
+                <div class="col-4">
+                  <dt>{% translate "Cohort" %}</dt>
+                  <dd class="mb-0">{{ apprenticeship.cohort }}</dd>
+                </div>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </li>
+    {% endwith %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}
+
+<section class="mb-5" aria-labelledby="upcoming-bookings-title">
+  <h2 id="upcoming-bookings-title" class="h4 mb-3">{% translate "Upcoming bookings" %} <span class="badge counter-badge">{{ upcoming_bookings|length }}</span></h2>
+  {% if upcoming_bookings %}
+  <div class="table-responsive">
+    <table class="table">
+      <caption class="visually-hidden">{% translate "Upcoming bookings of all your apprenticeships" %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "When" %}</th>
+          <th scope="col">{% translate "Apprenticeship" %}</th>
+          <th scope="col">{% translate "Activity" %}</th>
+          <th scope="col">{% translate "Department" %}</th>
+          <th scope="col">{% translate "Status" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in upcoming_bookings %}
+        {% with availability=booking.availability activity_department=booking.availability.activity_department %}
+        <tr>
+          <td>
+            <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"D j M Y" }}</time><br>
+            {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+          </td>
+          <td><a href="{% url 'booking:student_dashboard' activity_department.activity.apprenticeship_id %}#bookings">{{ activity_department.activity.apprenticeship.name }}</a></td>
+          <td>{{ activity_department.activity.sector }}</td>
+          <td>{{ activity_department.department.name }}<br><small>{{ activity_department.department.site }}</small></td>
+          <td><span class="badge {{ booking.badge_class }}">{{ booking.get_status_display }}</span></td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>{% translate "You have no upcoming bookings." %}</p>
+  {% endif %}
+</section>
+{% else %}
+<div class="callout">
+  <div class="callout-title">
+    <svg class="icon" aria-hidden="true"><use href="{% static 'svg/sprites.svg' %}#it-info-circle"></use></svg>
+    <span>{% translate "No apprenticeship" %}</span>
+  </div>
+  <p>{% translate "You are not enrolled in any active apprenticeship. If you think this is an error, contact the apprenticeship office." %}</p>
+</div>
+{% endif %}
+{% endblock content %}

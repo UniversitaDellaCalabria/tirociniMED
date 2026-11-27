@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Entry written for several students" %}{% endblock title %}
+
+{% block content %}
+<nav class="breadcrumb-container" aria-label="{% translate 'Breadcrumb' %}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ area_url }}">{{ area_label }}</a><span class="separator">/</span></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Entry written for several students" %}</li>
+  </ol>
+</nav>
+
+<h1 class="mb-1">{% translate "Entry written for several students" %}</h1>
+<p class="lead">
+  <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>,
+  {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+  · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
+  {% include "booking/shared/_manager.html" with activity_department=availability.activity_department %}
+</p>
+
+<section class="mb-5" aria-labelledby="common-text-title">
+  <h2 id="common-text-title" class="h3">{% translate "Common text" %}</h2>
+  <div class="card card-bg no-after">
+    <div class="card-body">
+      {# The text is sanitized HTML (only minimal formatting): see services.sanitize_log. #}
+      {{ common_text|safe }}
+    </div>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="students-title">
+  <h2 id="students-title" class="h3">{% translate "Students" %}</h2>
+  <p>{% translate "Select the students and choose the action. Each entry is processed on its own: if an entry does not allow the action, the others are done anyway and you see why that one was not." %}</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table">
+        <caption class="visually-hidden">{% translate "Entries of the group" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Select" %}</th>
+            <th scope="col">{% translate "Student" %}</th>
+            <th scope="col">{% translate "Status" %}</th>
+            <th scope="col">{% translate "Text" %}</th>
+            <th scope="col"><span class="visually-hidden">{% translate "Diary" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td>
+              <input class="form-check-input" type="checkbox" name="entries" value="{{ entry.pk }}" id="entry-{{ entry.pk }}" checked>
+            </td>
+            <th scope="row"><label for="entry-{{ entry.pk }}">{{ entry.booking.enrollment.user }}</label></th>
+            <td><span class="badge {{ entry.badge_class }}">{{ entry.get_status_display }}</span></td>
+            <td>
+              {% if entry.text_changed %}
+              <span class="badge bg-warning text-dark">{% translate "text changed" %}</span>
+              <details class="mt-1">
+                <summary class="small">{% translate "Show the text of this student" %}</summary>
+                <div class="small mt-1">{{ entry.log|safe }}</div>
+              </details>
+              {% else %}
+              <span class="small">{% translate "common text" %}</span>
+              {% endif %}
+            </td>
+            <td><a class="small" href="{% url diary_url_name entry.booking_id %}">{% translate "Diary and history" %}<span class="visually-hidden"> {% blocktranslate with student=entry.booking.enrollment.user %}of {{ student }}{% endblocktranslate %}</span></a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_manager %}
+    <div class="form-group">
+      <label for="group-notes" class="active">{% translate "Note for the tutor (required only to return the entries)" %}</label>
+      <textarea id="group-notes" name="notes" class="form-control" rows="3">{{ notes }}</textarea>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" name="action" value="take" class="btn btn-outline-primary">{% translate "Take in charge" %}</button>
+      <button type="submit" name="action" value="validate" class="btn btn-success">{% translate "Validate" %}</button>
+      <button type="submit" name="action" value="return" class="btn btn-outline-primary">{% translate "Return to the tutor" %}</button>
+      <button type="submit" name="action" value="cancel_validation" class="btn btn-outline-danger">{% translate "Cancel validation" %}</button>
+    </div>
+    <p class="small mt-2">{% translate "To validate or return the entries, take them in charge first." %}</p>
+    {% else %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" name="action" value="submit" class="btn btn-success">{% translate "Submit for review" %}</button>
+      <button type="submit" name="action" value="withdraw" class="btn btn-outline-primary">{% translate "Withdraw review request" %}</button>
+    </div>
+    {% endif %}
+  </form>
+</section>
+{% endblock content %}

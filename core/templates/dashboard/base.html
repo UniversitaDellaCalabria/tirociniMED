@@ -1,0 +1,117 @@
+{% load i18n static %}<!doctype html>
+{% comment %}
+Base of every frontend page in the "dashboard" theme (Tabler CSS restyled,
+Bootstrap 5 JS only). Pages override `title` and `content` (and optionally
+`extra_head`, `extra_scripts`). Skip link and <main> landmark for accessibility.
+{% endcomment %}
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{% endblock title %} · {% translate "Apprenticeship management" %}</title>
+  <link rel="preload" href="{% static 'vendor/inter/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'vendor/tabler/tabler.min.css' %}">
+  <link rel="stylesheet" href="{% static 'dashboard/css/unical.css' %}">
+  {% block extra_head %}{% endblock extra_head %}
+</head>
+<body>
+  <a class="visually-hidden-focusable unical-skiplink" href="#main-content">{% translate "Go to content" %}</a>
+  <div class="page">
+    <aside class="navbar navbar-vertical navbar-expand-lg unical-sidebar">
+      <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+                aria-controls="sidebar-menu" aria-expanded="false" aria-label="{% translate 'Show or hide the menu' %}">
+          {% include "core/_icon.html" with name="menu-2" %}
+        </button>
+        <a class="navbar-brand unical-brand" href="{% url 'home' %}">
+          <span class="unical-brand-mark">{% include "core/_icon.html" with name="school" %}</span>
+          <span class="unical-brand-text">
+            <span class="unical-brand-title">{% translate "Apprenticeship management" %}</span>
+            <span class="unical-brand-subtitle">Università della Calabria</span>
+          </span>
+        </a>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+          <nav aria-label="{% translate 'Main menu' %}" class="w-100">
+            <ul class="navbar-nav unical-nav">
+              {% if has_student_area %}
+              <li class="nav-item">
+                <a class="nav-link{% if request.resolver_match.app_name == 'booking' %} active{% endif %}" href="{% url 'booking:student_home' %}"
+                   {% if request.resolver_match.app_name == 'booking' %}aria-current="page"{% endif %}>
+                  {% include "core/_icon.html" with name="school" %}
+                  <span class="nav-link-title">{% translate "My apprenticeship" %}</span>
+                </a>
+              </li>
+              {% endif %}
+              {% if has_tutor_area %}
+              <li class="nav-item">
+                <a class="nav-link{% if request.resolver_match.app_name == 'tutor' %} active{% endif %}" href="{% url 'tutor:day' %}"
+                   {% if request.resolver_match.app_name == 'tutor' %}aria-current="page"{% endif %}>
+                  {% include "core/_icon.html" with name="clipboard-check" %}
+                  <span class="nav-link-title">{% translate "Tutor area" %}</span>
+                </a>
+              </li>
+              {% endif %}
+              {% if has_manager_area %}
+              <li class="nav-item">
+                <a class="nav-link{% if request.resolver_match.app_name == 'manager' %} active{% endif %}" href="{% url 'manager:home' %}"
+                   {% if request.resolver_match.app_name == 'manager' %}aria-current="page"{% endif %}>
+                  {% include "core/_icon.html" with name="certificate" %}
+                  <span class="nav-link-title">{% translate "Manager area" %}</span>
+                </a>
+              </li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </aside>
+
+    <div class="page-wrapper">
+      <header class="unical-topbar">
+        <div class="container-xl d-flex align-items-center justify-content-between gap-3">
+          <span class="unical-topbar-area">
+            {% if request.resolver_match.app_name == 'booking' %}{% translate "My apprenticeship" %}
+            {% elif request.resolver_match.app_name == 'tutor' %}{% translate "Tutor area" %}
+            {% elif request.resolver_match.app_name == 'manager' %}{% translate "Manager area" %}
+            {% else %}{% translate "Apprenticeship management" %}{% endif %}
+          </span>
+          {% if user.is_authenticated %}
+          <div class="d-flex align-items-center gap-3">
+            <span class="unical-user">
+              <span class="unical-avatar" aria-hidden="true">{% firstof user.last_name|slice:":1" user.username|slice:":1" %}{{ user.first_name|slice:":1" }}</span>
+              <span class="d-none d-md-inline">{{ user }}</span>
+            </span>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-primary btn-sm" type="submit">
+                {% include "core/_icon.html" with name="logout" %}{% translate "Log out" %}
+              </button>
+            </form>
+          </div>
+          {% else %}
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'login' %}">{% translate "Log in" %}</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main id="main-content" class="page-body" tabindex="-1">
+        <div class="container-xl">
+          {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
+          {% endfor %}
+          {% block content %}{% endblock content %}
+        </div>
+      </main>
+      <footer class="footer footer-transparent d-print-none">
+        <div class="container-xl small">
+          <a href="https://www.unical.it">Università della Calabria</a> · {% translate "Apprenticeship management" %}
+        </div>
+      </footer>
+    </div>
+  </div>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/confirm-submit.js' %}"></script>
+  {% block extra_scripts %}{% endblock extra_scripts %}
+</body>
+</html>

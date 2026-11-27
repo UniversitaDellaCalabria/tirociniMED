@@ -1,0 +1,32 @@
+{% load i18n %}{% comment %}
+Card of the manager page for entries written once for several students
+(same group, same section): text once, the students, and a link to the
+group page with the actions on all of them. Needs `entry` with `group_entries`.
+{% endcomment %}
+{% with availability=entry.booking.availability %}
+<li class="card-wrapper pb-0">
+  <article class="card card-bg no-after" aria-labelledby="review-group-{{ entry.pk }}-title">
+    <div class="card-body">
+      <h3 id="review-group-{{ entry.pk }}-title" class="card-title h5">
+        {% blocktranslate count count=entry.group_entries|length %}Entry for {{ count }} student{% plural %}Entry for {{ count }} students{% endblocktranslate %}
+        <span class="d-block small fw-normal mt-1">
+          <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j F Y" }}</time>,
+          {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+          · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
+        </span>
+      </h3>
+      <p class="small text-muted">
+        {% blocktranslate with author=entry.created_by %}Written by {{ author }}{% endblocktranslate %}
+      </p>
+      <p class="mb-2"><strong>{% translate "Students:" %}</strong>
+        {% for item in entry.group_entries %}{{ item.booking.enrollment.user }}{% if item.text_changed %} ({% translate "text changed" %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </p>
+      {# The text is sanitized HTML (only minimal formatting): see services.sanitize_log. #}
+      <div class="mb-3">{{ entry.log|safe }}</div>
+      <a class="btn btn-success btn-sm" href="{% url 'manager:diary_group' entry.group %}">
+        {% translate "Manage these entries together" %}<span class="visually-hidden"> {% blocktranslate with date=availability.date_start|date:"j F Y" %}of {{ date }}{% endblocktranslate %}</span>
+      </a>
+    </div>
+  </article>
+</li>
+{% endwith %}

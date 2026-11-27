@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ apprenticeship.name }}{% endblock title %}
+
+{% block content %}
+<nav class="breadcrumb-container" aria-label="{% translate 'Breadcrumb' %}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'booking:student_home' %}?all=1">{% translate "My apprenticeships" %}</a><span class="separator">/</span></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ apprenticeship.name }}</li>
+  </ol>
+</nav>
+
+<h1 class="mb-1">{{ apprenticeship.name }}</h1>
+<p class="lead">
+  {% blocktranslate with cohort=apprenticeship.cohort year=apprenticeship.year semester=apprenticeship.get_semester_display %}Cohort {{ cohort }} · year {{ year }} · {{ semester }} semester{% endblocktranslate %}
+</p>
+
+<div class="row">
+  <div class="col-12 col-lg-3 mb-4">
+    <nav class="page-index link-list-wrapper" aria-labelledby="page-index-title">
+      <h2 id="page-index-title" class="h6 text-uppercase">{% translate "On this page" %}</h2>
+      <ul class="link-list">
+        <li><a class="list-item" href="#summary"><span>{% translate "Summary" %}</span></a></li>
+        <li><a class="list-item" href="#activities"><span>{% translate "Apprenticeship activities" %}</span></a></li>
+        <li><a class="list-item" href="#bookings"><span>{% translate "My bookings" %}</span></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="col-12 col-lg-9">
+    {% include "booking/student/_summary.html" %}
+    {% include "booking/student/_activities.html" %}
+    {% include "booking/student/_bookings.html" %}
+  </div>
+</div>
+{% endblock content %}

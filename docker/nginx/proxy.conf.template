@@ -1,0 +1,47 @@
+# nginx behind a reverse proxy that terminates HTTPS (e.g. the university
+# proxy): HTTP only, client address and protocol taken from the proxy.
+# ${NGINX_HOST} and ${NGINX_TRUSTED_PROXY} are replaced by the nginx image
+# (envsubst) at start-up.
+
+upstream django {
+    server web:8000;
+}
+
+# Protocol seen by the client: the one sent by the proxy, else the local one.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${NGINX_HOST};
+
+    # Real client address, only from the trusted proxy.
+    set_real_ip_from ${NGINX_TRUSTED_PROXY};
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    server_tokens off;
+    # Enrollment import accepts files up to 2 MB.
+    client_max_body_size 5m;
+
+    location /static/ {
+        alias /app/static/;
+        expires 7d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    location / {
+        include uwsgi_params;
+        uwsgi_pass django;
+        uwsgi_param HTTP_X_FORWARDED_PROTO $forwarded_proto;
+        uwsgi_param HTTP_X_FORWARDED_FOR $proxy_add_x_forwarded_for;
+        uwsgi_read_timeout 120s;
+    }
+}

@@ -1,0 +1,40 @@
+{% load i18n %}
+<section id="entries" class="section-anchor mb-5" aria-labelledby="entries-title">
+  <h2 id="entries-title" class="h3">{% translate "Drafts and reviews" %}</h2>
+
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="entries-drafts-tab" type="button" role="tab"
+              data-bs-toggle="tab" data-bs-target="#entries-drafts" aria-controls="entries-drafts" aria-selected="true">
+        {% blocktranslate with count=drafts|length %}Drafts ({{ count }}){% endblocktranslate %}
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="entries-review-tab" type="button" role="tab"
+              data-bs-toggle="tab" data-bs-target="#entries-review" aria-controls="entries-review" aria-selected="false">
+        {% blocktranslate with count=under_review|length %}Under review ({{ count }}){% endblocktranslate %}
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content pt-3">
+    <div class="tab-pane fade show active" id="entries-drafts" role="tabpanel" aria-labelledby="entries-drafts-tab" tabindex="0">
+      {% if drafts %}
+      <ul class="list-unstyled mb-0">
+        {% for entry in drafts %}{% include "booking/tutor/_entry_item.html" %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "No drafts." %}</p>
+      {% endif %}
+    </div>
+    <div class="tab-pane fade" id="entries-review" role="tabpanel" aria-labelledby="entries-review-tab" tabindex="0">
+      {% if under_review %}
+      <ul class="list-unstyled mb-0">
+        {% for entry in under_review %}{% include "booking/tutor/_entry_item.html" %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "No entries under review." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>

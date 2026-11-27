@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block content %}
+<div class="max-w-2xl">
+  {% component "unfold/components/card.html" with title=title description=subtitle %}
+    <p class="mb-4">
+      {% blocktranslate with status=original.get_status_display %}Current attendance: <strong>{{ status }}</strong>.{% endblocktranslate %}
+    </p>
+    {% if has_diary %}
+    <p class="mb-4 text-red-600 dark:text-red-400">{% translate "This attendance has diary entries: its certification cannot be removed." %}</p>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="mb-4 text-red-600 dark:text-red-400" role="alert">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+      {% for field in form %}
+        {% include "unfold/helpers/field.html" with field=field %}
+      {% endfor %}
+      <div class="flex flex-row gap-2 mt-4">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" %}{% translate "Correct attendance" %}{% endcomponent %}
+        {% component "unfold/components/button.html" with href=back_url variant="default" %}{% translate "Cancel" %}{% endcomponent %}
+      </div>
+    </form>
+  {% endcomponent %}
+</div>
+{% endblock %}

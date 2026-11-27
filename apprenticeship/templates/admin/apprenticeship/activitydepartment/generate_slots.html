@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block content %}
+<div class="max-w-2xl">
+  {% component "unfold/components/card.html" with title=title description=subtitle %}
+    <p class="mb-4">{{ period }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="mb-4 text-red-600 dark:text-red-400" role="alert">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% include "unfold/helpers/field.html" with field=form.date_from %}
+        {% include "unfold/helpers/field.html" with field=form.date_to %}
+      </div>
+      {% include "unfold/helpers/field.html" with field=form.weekdays %}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% include "unfold/helpers/field.html" with field=form.time_start %}
+        {% include "unfold/helpers/field.html" with field=form.time_end %}
+        {% include "unfold/helpers/field.html" with field=form.max_users %}
+      </div>
+      <p class="mb-4 text-subtle">{% translate "Slots that already exist with the same start are skipped. If a slot is not valid, no slot is created." %}</p>
+      <div class="flex flex-row gap-2">
+        {% component "unfold/components/button.html" with submit=1 variant="primary" %}{% translate "Generate slots" %}{% endcomponent %}
+        {% component "unfold/components/button.html" with href=back_url variant="default" %}{% translate "Cancel" %}{% endcomponent %}
+      </div>
+    </form>
+  {% endcomponent %}
+</div>
+{% endblock %}

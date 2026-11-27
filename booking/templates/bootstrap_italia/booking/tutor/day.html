@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate with date=selected|date:"j F Y" %}Day of {{ date }}{% endblocktranslate %}{% endblock title %}
+
+{% block content %}
+<h1 class="mb-3">
+  {% if selected == today %}{% translate "Today" %}, {% endif %}{{ selected|date:"l j F Y" }}
+</h1>
+
+<p><a class="btn btn-outline-primary btn-sm" href="{% url 'tutor:history' %}">{% translate "Diary history" %}</a></p>
+
+<nav class="d-flex flex-wrap align-items-end gap-2 mb-4" aria-label="{% translate 'Change day' %}">
+  <a class="btn btn-outline-primary btn-sm" href="?data={{ previous_day|date:'Y-m-d' }}">
+    <span aria-hidden="true">‹</span> {% translate "Previous day" %}
+  </a>
+  <form method="get" class="d-flex align-items-end gap-2">
+    <div class="form-group mb-0">
+      <label for="day-picker" class="active">{% translate "Day" %}</label>
+      <input type="date" id="day-picker" name="data" class="form-control" value="{{ selected|date:'Y-m-d' }}">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">{% translate "Go" %}</button>
+  </form>
+  <a class="btn btn-outline-primary btn-sm" href="?data={{ next_day|date:'Y-m-d' }}">
+    {% translate "Next day" %} <span aria-hidden="true">›</span>
+  </a>
+  {% if selected != today %}
+  <a class="btn btn-link btn-sm" href="?data={{ today|date:'Y-m-d' }}">{% translate "Back to today" %}</a>
+  {% endif %}
+</nav>
+
+<div class="row">
+  <div class="col-12 col-lg-3 mb-4">
+    <nav class="page-index link-list-wrapper" aria-labelledby="page-index-title">
+      <h2 id="page-index-title" class="h6 text-uppercase">{% translate "On this page" %}</h2>
+      <ul class="link-list">
+        <li><a class="list-item" href="#slots"><span>{% translate "Slots of the day" %}</span></a></li>
+        <li><a class="list-item" href="#to-write"><span>{% translate "Diaries to write" %}</span> <span class="badge counter-badge">{{ to_write|length }}</span></a></li>
+        <li><a class="list-item" href="#entries"><span>{% translate "Drafts and reviews" %}</span> <span class="badge counter-badge">{{ entries_count }}</span></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="col-12 col-lg-9">
+    {% include "booking/tutor/_slots.html" %}
+    {% include "booking/tutor/_to_write.html" %}
+    {% include "booking/tutor/_entries.html" %}
+  </div>
+</div>
+{% endblock content %}

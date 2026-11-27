@@ -1,0 +1,27 @@
+{% load i18n %}{% comment %}Validated diary entries of one activity of the student dashboard. Needs `item`.{% endcomment %}
+{% if item.diary %}
+<ul class="list-unstyled mb-0">
+  {% for booking in item.diary %}
+  {% with availability=booking.availability %}
+  <li class="py-2{% if not forloop.last %} border-bottom{% endif %}">
+    <p class="fw-semibold mb-1">
+      <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j F Y" }}</time>
+      · {{ availability.activity_department.department }}
+    </p>
+    {% for entry in booking.visible_log_entries %}
+    <div class="{% if not forloop.last %}mb-3{% endif %}">
+      {# The text is sanitized HTML (only minimal formatting): see services.sanitize_log. #}
+      <div class="mb-1">{{ entry.log|safe }}</div>
+      <p class="small text-muted mb-0">
+        {% blocktranslate with author=entry.created_by date=entry.created_at|date:"j F Y, H:i" %}Written by {{ author }} on {{ date }}{% endblocktranslate %}
+        <span class="badge bg-success ms-2">{% translate "Validated" %}</span>
+      </p>
+    </div>
+    {% endfor %}
+  </li>
+  {% endwith %}
+  {% endfor %}
+</ul>
+{% else %}
+<p class="mb-0">{% translate "No validated diary entries yet." %}</p>
+{% endif %}

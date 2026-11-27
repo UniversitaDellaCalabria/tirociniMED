@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% blocktranslate with student=booking.enrollment.user %}Diary of {{ student }}{% endblocktranslate %}{% endblock title %}
+
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}">
+<style>
+  .log-editor .ql-container { font-size: 1rem; min-height: 12rem; }
+  .log-editor .ql-editor { min-height: 12rem; }
+  .log-editor .ql-container:focus-within,
+  .log-editor .ql-toolbar button:focus-visible { outline: 2px solid #f90; outline-offset: 2px; }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<nav class="breadcrumb-container" aria-label="{% translate 'Breadcrumb' %}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ area_url }}">{{ area_label }}</a><span class="separator">/</span></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Diary" %}</li>
+  </ol>
+</nav>
+
+<h1 class="mb-1">{% blocktranslate with student=booking.enrollment.user %}Diary of {{ student }}{% endblocktranslate %}</h1>
+<p class="lead">
+  <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>,
+  {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+  · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
+  {% include "booking/shared/_manager.html" with activity_department=availability.activity_department %}
+</p>
+
+<section class="mb-5" aria-labelledby="entries-title">
+  <h2 id="entries-title" class="h3">{% translate "Entries" %}</h2>
+  {% if entries %}
+  <ul class="list-unstyled mb-0">
+    {% for entry in entries %}
+    <li class="card-wrapper pb-0 mb-3">
+      <div class="card card-bg no-after{% if entry == editing %} border border-primary{% endif %}">
+        <div class="card-body">
+          <p class="mb-2">
+            <span class="visually-hidden">{% translate "Status:" %}</span>
+            <span class="badge {{ entry.badge_class }}">{{ entry.get_status_display }}</span>
+            <span class="small text-muted ms-2">
+              {% blocktranslate with author=entry.created_by date=entry.created_at|date:"j F Y, H:i" %}Written by {{ author }} on {{ date }}{% endblocktranslate %}
+            </span>
+            {% if entry.group %}
+            <a class="small ms-2" href="{% url group_url_name entry.group %}">{% translate "Written for several students: manage them together" %}</a>
+            {% endif %}
+          </p>
+          {% if entry.returned_note %}
+          <div class="alert alert-warning py-2" role="note">
+            <strong>{% translate "Returned by the manager:" %}</strong> {{ entry.returned_note }}
+          </div>
+          {% endif %}
+          {# The text is sanitized HTML (only minimal formatting): see services.sanitize_log. #}
+          <div class="mb-3">{{ entry.log|safe }}</div>
+
+          <div class="d-flex flex-wrap gap-2">
+            {% if entry.can_edit %}
+            <a class="btn btn-outline-primary btn-sm" href="{% url diary_edit_url_name booking.pk entry.pk %}#editor-title">
+              {% translate "Edit" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+            </a>
+            {% endif %}
+            {% if entry.can_submit %}
+            <form method="post" action="{% url 'tutor:entry_submit' entry.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-success btn-sm">
+                {% translate "Submit for review" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+              </button>
+            </form>
+            {% endif %}
+            {% if entry.can_withdraw %}
+            <form method="post" action="{% url 'tutor:entry_withdraw' entry.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                {% translate "Withdraw review request" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+              </button>
+            </form>
+            {% endif %}
+            {% if entry.can_delete %}
+            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#delete-entry-{{ entry.pk }}">
+              {% translate "Delete" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+            </button>
+            <div class="modal fade" tabindex="-1" id="delete-entry-{{ entry.pk }}" aria-labelledby="delete-entry-{{ entry.pk }}-title" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h2 class="modal-title h5" id="delete-entry-{{ entry.pk }}-title">{% translate "Delete diary entry" %}</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}">
+                      <svg class="icon" aria-hidden="true"><use href="{% static 'svg/sprites.svg' %}#it-close"></use></svg>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p>{% translate "The entry will no longer be shown, but it stays in the history." %}</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">{% translate "Keep the entry" %}</button>
+                    <form method="post" action="{% url 'tutor:entry_delete' entry.pk %}">
+                      {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-danger btn-sm">{% translate "Delete" %}</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% if entry.can_take %}
+            <form method="post" action="{% url 'manager:take' entry.pk %}" data-confirm="confirm-take-{{ entry.pk }}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-success btn-sm">
+                {% translate "Take in charge" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+              </button>
+            </form>
+            {% endif %}
+            {% if entry.can_review %}
+            <form method="post" action="{% url 'manager:validate' entry.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-success btn-sm">
+                {% translate "Validate" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+              </button>
+            </form>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#return-entry-{{ entry.pk }}">
+              {% translate "Return to the tutor" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+            </button>
+            {% endif %}
+            {% if entry.can_cancel_validation %}
+            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancel-validation-{{ entry.pk }}">
+              {% translate "Cancel validation" %}<span class="visually-hidden"> {% blocktranslate with number=forloop.counter %}entry {{ number }}{% endblocktranslate %}</span>
+            </button>
+            {% endif %}
+          </div>
+          {% if entry.can_review %}{% include "booking/shared/_return_modal.html" %}{% endif %}
+          {% if entry.can_take %}{% include "core/_confirm_modal.html" with modal_prefix="confirm-take-" modal_key=entry.pk title=_("Take in charge") message=_("Once taken in charge, the tutor can no longer withdraw the entry and you must validate it or return it to the tutor.") confirm_label=_("Take in charge") %}{% endif %}
+          {% if entry.can_cancel_validation %}{% include "booking/shared/_cancel_validation_modal.html" %}{% endif %}
+          {% include "booking/shared/_entry_history.html" %}
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{% translate "No entries yet." %}</p>
+  {% endif %}
+</section>
+
+<section class="mb-5" aria-labelledby="editor-title">
+  <h2 id="editor-title" class="h3 section-anchor">{% if editing %}{% translate "Edit entry" %}{% else %}{% translate "New entry" %}{% endif %}</h2>
+  {% if can_write %}
+  <form method="post" action="{% if editing %}{% url diary_edit_url_name booking.pk editing.pk %}{% else %}{% url diary_url_name booking.pk %}{% endif %}">
+    {% csrf_token %}
+    <div class="form-group">
+      <label id="log-label" for="id_log" class="active">{% translate "Activities done by the student" %}</label>
+      <p id="log-help" class="small mb-2">{% translate "You can use bold, italic, underline and lists. Other formatting is removed." %}</p>
+      <div class="log-editor" data-log-editor data-textarea="id_log" data-labelledby="log-label" hidden>
+        <div role="toolbar" aria-label="{% translate 'Text formatting' %}" aria-controls="log-editor-area">
+          <button type="button" class="ql-bold" aria-label="{% translate 'Bold' %}"></button>
+          <button type="button" class="ql-italic" aria-label="{% translate 'Italic' %}"></button>
+          <button type="button" class="ql-underline" aria-label="{% translate 'Underline' %}"></button>
+          <button type="button" class="ql-list" value="bullet" aria-label="{% translate 'Bulleted list' %}"></button>
+          <button type="button" class="ql-list" value="ordered" aria-label="{% translate 'Numbered list' %}"></button>
+        </div>
+        <div id="log-editor-area" data-log-area></div>
+      </div>
+      <textarea id="id_log" name="log" class="form-control" rows="8" aria-describedby="log-help">{{ text }}</textarea>
+    </div>
+    {% if slot_mates %}
+    <fieldset class="mb-4" aria-describedby="students-help">
+      <legend class="h6">{% translate "Write the same entry also for" %}</legend>
+      <p id="students-help" class="small mb-2">{% translate "Other students present in this slot. One entry per student is created: each one can then be changed, returned or validated on its own." %}</p>
+      {% for mate in slot_mates %}
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="students" value="{{ mate.pk }}" id="student-{{ mate.pk }}"{% if mate.pk|stringformat:"s" in selected_mates %} checked{% endif %}>
+        <label class="form-check-label" for="student-{{ mate.pk }}">{{ mate.enrollment.user }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if is_manager %}
+        {% if editing %}
+        <button type="submit" name="action" value="draft" class="btn btn-outline-primary">{% translate "Save" %}</button>
+        {% endif %}
+        <button type="submit" name="action" value="validate" class="btn btn-success">{% translate "Save and validate" %}</button>
+      {% else %}
+      <button type="submit" name="action" value="draft" class="btn btn-outline-primary">{% translate "Save as draft" %}</button>
+      <button type="submit" name="action" value="submit" class="btn btn-success">{% translate "Save and submit for review" %}</button>
+      {% endif %}
+      {% if editing %}
+      <a class="btn btn-link" href="{% url diary_url_name booking.pk %}">{% translate "Cancel" %}</a>
+      {% endif %}
+    </div>
+  </form>
+  {% elif not is_certified %}
+  <p>{% translate "The diary can be written only for certified attendances." %}</p>
+  {% else %}
+  <p>{% translate "The diary can be written after the end of the slot." %}</p>
+  {% endif %}
+</section>
+
+<section class="mb-5" aria-labelledby="attendance-history-title">
+  <h2 id="attendance-history-title" class="h3">{% translate "Attendance history" %}</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <caption>{% translate "Status changes of the booking, oldest first." %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Date" %}</th>
+          <th scope="col">{% translate "Status" %}</th>
+          <th scope="col">{% translate "By" %}</th>
+          <th scope="col">{% translate "Notes" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for change in status_history %}
+        <tr>
+          <td class="text-nowrap"><time datetime="{{ change.created_at|date:'c' }}">{{ change.created_at|date:"j M Y, H:i" }}</time></td>
+          <th scope="row">{{ change.get_status_display|capfirst }}</th>
+          <td>{{ change.created_by|default:"—" }}</td>
+          <td>{{ change.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock content %}
+
+{% block extra_scripts %}
+<script src="{% static 'vendor/quill/quill.js' %}"></script>
+<script src="{% static 'js/log-editor.js' %}"></script>
+{% endblock extra_scripts %}

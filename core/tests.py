@@ -1,0 +1,174 @@
+import datetime
+
+from django.core.checks import Error
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from .checks import check_frontend_theme
+
+
+class FrontendThemeTests(TestCase):
+    """The frontend theme is chosen with the FRONTEND_THEME setting."""
+
+    def test_bootstrap_italia_theme(self):
+        with override_settings(FRONTEND_THEME="bootstrap_italia"):
+            response = self.client.get("/login/")
+        self.assertContains(response, "bootstrap-italia.min.css")
+        self.assertNotContains(response, "tabler.min.css")
+        self.assertContains(response, 'id="main-content"')
+
+    def test_dashboard_theme(self):
+        with override_settings(FRONTEND_THEME="dashboard"):
+            response = self.client.get("/login/")
+        self.assertContains(response, "vendor/tabler/tabler.min.css")
+        self.assertContains(response, "dashboard/css/unical.css")
+        self.assertNotContains(response, "bootstrap-italia.min.css")
+        self.assertContains(response, 'id="main-content"')
+
+    def test_switching_back_and_forth(self):
+        # The template cache is cleared when the setting changes.
+        for theme, marker in (("dashboard", "tabler"), ("bootstrap_italia", "bootstrap-italia"), ("dashboard", "tabler")):
+            with override_settings(FRONTEND_THEME=theme):
+                self.assertContains(self.client.get("/login/"), marker)
+
+
+class FrontendThemeCheckTests(SimpleTestCase):
+    def test_invalid_theme_is_reported(self):
+        with override_settings(FRONTEND_THEME="unknown"):
+            errors = check_frontend_theme(None)
+        self.assertEqual([e.id for e in errors], ["core.E001"])
+        self.assertIsInstance(errors[0], Error)
+
+    def test_valid_themes(self):
+        for theme in ("bootstrap_italia", "dashboard"):
+            with override_settings(FRONTEND_THEME=theme):
+                self.assertEqual(check_frontend_theme(None), [])
+
+
+class UserStampTests(TestCase):
+    """created_by / updated_by are always filled with the user of the request."""
+
+    def setUp(self):
+        from accounts.models import User
+        from structures.models import OrganizationType
+
+        self.admin = User.objects.create_superuser("admin", password="x", email="a@example.org")
+        self.other_admin = User.objects.create_superuser("other", password="x", email="o@example.org")
+        self.org_type = OrganizationType.objects.create(name="Hospital")
+
+    def organization_data(self, name, **extra):
+        data = {
+            "name": name, "acronym": "", "organization_type": self.org_type.pk, "is_active": "on",
+            "tax_code": "", "vat_number": "", "email": "", "pec": "", "phone": "", "website": "", "notes": "",
+            "sites-TOTAL_FORMS": 1, "sites-INITIAL_FORMS": 0, "sites-MIN_NUM_FORMS": 0, "sites-MAX_NUM_FORMS": 1000,
+            "sites-0-name": "Main", "sites-0-address": "Via X", "sites-0-postal_code": "", "sites-0-city": "Cosenza",
+            "sites-0-province": "", "sites-0-is_active": "on",
+            "sites-0-departments-TOTAL_FORMS": 1, "sites-0-departments-INITIAL_FORMS": 0,
+            "sites-0-departments-MIN_NUM_FORMS": 0, "sites-0-departments-MAX_NUM_FORMS": 1000,
+            "sites-0-departments-0-name": "Cardiologia", "sites-0-departments-0-code": "",
+            "sites-0-departments-0-email": "", "sites-0-departments-0-phone": "",
+            "sites-0-departments-0-is_active": "on",
+        }
+        data.update(extra)
+        return data
+
+    def test_admin_with_nested_inlines(self):
+        from structures.models import Department, Organization, Site
+
+        self.client.force_login(self.admin)
+        response = self.client.post("/admin/structures/organization/add/", self.organization_data("AO Cosenza"))
+        self.assertEqual(response.status_code, 302)
+        for obj in (Organization.objects.get(), Site.objects.get(), Department.objects.get()):
+            self.assertEqual((obj.created_by, obj.updated_by), (self.admin, self.admin), obj)
+
+        # Another user changes the organization: only updated_by changes.
+        organization = Organization.objects.get()
+        self.client.force_login(self.other_admin)
+        self.client.post(f"/admin/structures/organization/{organization.pk}/change/", {
+            "name": "AO Cosenza (renamed)", "acronym": "", "organization_type": self.org_type.pk, "is_active": "on",
+            "tax_code": "", "vat_number": "", "email": "", "pec": "", "phone": "", "website": "", "notes": "",
+            "sites-TOTAL_FORMS": 0, "sites-INITIAL_FORMS": 0, "sites-MIN_NUM_FORMS": 0, "sites-MAX_NUM_FORMS": 1000,
+        })
+        organization.refresh_from_db()
+        self.assertEqual((organization.created_by, organization.updated_by), (self.admin, self.other_admin))
+
+    def test_outside_a_request_the_code_decides(self):
+        from structures.models import Organization
+
+        organization = Organization.objects.create(name="No request", organization_type=self.org_type)
+        self.assertIsNone(organization.created_by)
+        organization.updated_by = self.admin
+        organization.save()
+        organization.refresh_from_db()
+        self.assertEqual(organization.updated_by, self.admin)
+
+
+class LocalDayTests(SimpleTestCase):
+    """core.dates: local days become UTC bounds, also when the clock changes."""
+
+    def test_day_length_on_clock_changes(self):
+        from core.dates import local_day_range
+
+        for day, hours in ((datetime.date(2026, 3, 29), 23), (datetime.date(2026, 10, 25), 25), (datetime.date(2026, 6, 1), 24)):
+            start, end = local_day_range(day, day)
+            # In UTC: subtracting datetimes of the same zone ignores the offset change.
+            utc = datetime.timezone.utc
+            self.assertEqual(end.astimezone(utc) - start.astimezone(utc), datetime.timedelta(hours=hours), day)
+
+    def test_filter_kwargs(self):
+        from core.dates import local_day_filter
+
+        self.assertEqual(local_day_filter("date_start"), {})
+        filters = local_day_filter("date_start", datetime.date(2026, 1, 10), datetime.date(2026, 1, 10))
+        self.assertEqual(set(filters), {"date_start__gte", "date_start__lt"})
+        # 00:00 in Rome (UTC+1 in winter) is 23:00 UTC of the day before.
+        self.assertEqual(
+            filters["date_start__gte"].astimezone(datetime.timezone.utc),
+            datetime.datetime(2026, 1, 9, 23, 0, tzinfo=datetime.timezone.utc),
+        )
+
+
+class DatabaseConfigTests(SimpleTestCase):
+    """app.database_config: DATABASES from the DB_* environment variables."""
+
+    def test_sqlite_by_default(self):
+        from pathlib import Path
+
+        from app.database_config import build_databases
+
+        default = build_databases({}, Path("/srv/app"))["default"]
+        self.assertEqual(default["ENGINE"], "django.db.backends.sqlite3")
+        self.assertEqual(default["NAME"], Path("/srv/app/db.sqlite3"))
+
+    def test_postgresql_and_mariadb(self):
+        from pathlib import Path
+
+        from app.database_config import build_databases
+
+        env = {"DB_ENGINE": "postgresql", "DB_NAME": "tirocini", "DB_USER": "u", "DB_PASSWORD": "p", "DB_HOST": "db"}
+        default = build_databases(env, Path("."))["default"]
+        self.assertEqual(default["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual((default["NAME"], default["HOST"]), ("tirocini", "db"))
+        self.assertNotIn("OPTIONS", default)
+
+        default = build_databases({**env, "DB_ENGINE": "mariadb"}, Path("."))["default"]
+        self.assertEqual(default["ENGINE"], "django.db.backends.mysql")
+        self.assertEqual(default["OPTIONS"]["charset"], "utf8mb4")
+
+    def test_empty_values_mean_the_defaults(self):
+        """Empty lines of .env.example ("DB_ENGINE=") use the defaults."""
+        from pathlib import Path
+
+        from app.database_config import build_databases
+
+        empty = {"DB_ENGINE": "", "DB_NAME": "", "DB_CONN_MAX_AGE": ""}
+        self.assertEqual(build_databases(empty, Path("/srv"))["default"]["NAME"], Path("/srv/db.sqlite3"))
+        default = build_databases({**empty, "DB_ENGINE": "mariadb"}, Path("/srv"))["default"]
+        self.assertEqual((default["NAME"], default["HOST"], default["CONN_MAX_AGE"]), ("gestionetirocini", "localhost", 60))
+
+    def test_unknown_engine(self):
+        from pathlib import Path
+
+        from app.database_config import build_databases
+
+        with self.assertRaises(ValueError):
+            build_databases({"DB_ENGINE": "oracle"}, Path("."))

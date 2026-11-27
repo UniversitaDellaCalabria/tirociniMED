@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{{ heading }}
+{% for paragraph in paragraphs %}
+{{ paragraph }}
+{% endfor %}{% if details %}
+{% for label, value in details %}{{ label }}: {{ value }}
+{% endfor %}{% endif %}{% if action_url %}
+{{ action_label }}: {{ action_url }}
+{% endif %}
+--
+{% translate "Apprenticeship management" %} · Università della Calabria
+{% translate "Automatic email from the apprenticeship management system of the Università della Calabria: please do not reply." %}
+{% endautoescape %}

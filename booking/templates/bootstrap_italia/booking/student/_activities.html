@@ -1,0 +1,73 @@
+{% load i18n %}
+<section id="activities" class="section-anchor mb-5" aria-labelledby="activities-title">
+  <h2 id="activities-title" class="h3">{% translate "Apprenticeship activities" %}</h2>
+  {% if apprenticeship_over %}
+  <p>{% translate "The apprenticeship is over: bookings are no longer possible." %}</p>
+  {% elif progress.activities %}
+  <p class="small">{% translate "Once you book an activity in a department, you can attend that activity only in the same department." %}</p>
+  {% endif %}
+
+  {% if progress.activities %}
+  <ul class="list-unstyled mb-0">
+    {% for item in progress.activities %}
+    {% with activity=item.activity %}
+    <li class="card-wrapper pb-0 mb-3">
+      <article class="card card-bg no-after" aria-labelledby="activity-{{ activity.pk }}-title">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h3 id="activity-{{ activity.pk }}-title" class="h5 mb-0">
+              {{ activity.sector }}
+              <span class="small fw-normal">· {% blocktranslate with ects=activity.ects|floatformat:"-2" %}{{ ects }} ECTS{% endblocktranslate %}</span>
+            </h3>
+            <span>
+              <span class="visually-hidden">{% translate "Status:" %}</span>
+              {% if item.is_completed %}<span class="badge bg-success">{% translate "Completed" %}</span>
+              {% elif item.certified_entries %}<span class="badge bg-primary">{% translate "In progress" %}</span>
+              {% else %}<span class="badge bg-secondary">{% translate "Not started" %}</span>{% endif %}
+            </span>
+          </div>
+
+          <p class="mb-1" id="activity-{{ activity.pk }}-attendances">
+            {% blocktranslate with done=item.certified_entries required=activity.min_entries %}{{ done }} of {{ required }} certified attendances{% endblocktranslate %}
+          </p>
+          <div class="progress mb-3">
+            <div class="progress-bar" role="progressbar" style="width: {{ item.percent }}%"
+                 aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100"
+                 aria-labelledby="activity-{{ activity.pk }}-attendances"></div>
+          </div>
+
+          <p class="small mb-3">
+            {% if item.department %}
+            {% translate "Department:" %} {{ item.department.department.name }}
+            <span class="text-muted">· {{ item.department.department.site }}</span>
+            {% include "booking/shared/_manager.html" with activity_department=item.department %}
+            {% else %}
+            {% translate "Department: not chosen yet (you choose it with the first booking)." %}
+            {% endif %}
+          </p>
+
+          {% if not apprenticeship_over %}
+          <details class="panel"{% if item.slots_open %} open{% endif %}>
+            <summary><h4 class="h6 mb-0">{% blocktranslate count counter=item.slots|length %}Available slots ({{ counter }}){% plural %}Available slots ({{ counter }}){% endblocktranslate %}</h4></summary>
+            <div class="panel-body">
+              {% include "booking/student/_activity_slots.html" %}
+            </div>
+          </details>
+          {% endif %}
+
+          <details class="panel">
+            <summary><h4 class="h6 mb-0">{% blocktranslate count counter=item.diary_entries %}Diary ({{ counter }} entry){% plural %}Diary ({{ counter }} entries){% endblocktranslate %}</h4></summary>
+            <div class="panel-body">
+              {% include "booking/student/_activity_diary.html" %}
+            </div>
+          </details>
+        </div>
+      </article>
+    </li>
+    {% endwith %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>{% translate "The apprenticeship has no active activities yet." %}</p>
+  {% endif %}
+</section>

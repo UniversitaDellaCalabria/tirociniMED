@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Home" %}{% endblock title %}
+
+{% block content %}
+<h1>{% blocktranslate with name=user %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+<div class="callout">
+  <div class="callout-title">
+    <svg class="icon" aria-hidden="true"><use href="{% static 'svg/sprites.svg' %}#it-info-circle"></use></svg>
+    <span>{% translate "No apprenticeship" %}</span>
+  </div>
+  <p>{% translate "You are not enrolled in any active apprenticeship. If you think this is an error, contact the apprenticeship office." %}</p>
+</div>
+{% endblock content %}

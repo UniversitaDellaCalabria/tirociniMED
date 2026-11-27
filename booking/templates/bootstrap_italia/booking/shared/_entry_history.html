@@ -1,0 +1,25 @@
+{% load i18n %}{% comment %}
+History of a diary entry (who did what and when), collapsed. Needs `entry`
+with `entry.events` (ActivityUserLogBookHistory, oldest first).
+{% endcomment %}
+<details class="mt-3">
+  <summary class="small fw-semibold">
+    {% blocktranslate count counter=entry.events|length %}History ({{ counter }} event){% plural %}History ({{ counter }} events){% endblocktranslate %}
+  </summary>
+  <ol class="list-unstyled small mt-2 mb-0 ps-3 border-start">
+    {% for event in entry.events %}
+    <li class="py-2">
+      <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"j M Y, H:i" }}</time>
+      · <strong>{{ event.get_action_display|capfirst }}</strong>
+      · {{ event.created_by|default:"—" }}{% if event.actor_role %} ({{ event.get_actor_role_display }}){% endif %}
+      {% if event.notes %}<span class="d-block">{% translate "Note:" %} {{ event.notes }}</span>{% endif %}
+      {% if event.shows_text %}
+      <details class="mt-1">
+        <summary>{% translate "Text at that moment" %}</summary>
+        <div class="border rounded p-2 mt-1">{{ event.log|safe }}</div>
+      </details>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</details>

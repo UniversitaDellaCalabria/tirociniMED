@@ -1,0 +1,23 @@
+# Not part of the image (see Dockerfile).
+.git
+.gitignore
+.dockerignore
+.venv
+.idea
+.vscode
+.claude
+.python-version
+**/__pycache__
+**/*.py[cod]
+*.sqlite3
+*.sqlite3-journal
+.env
+.env.*
+logs
+staticfiles
+certbot
+docker-compose*.yml
+docker/nginx
+docker/logrotate
+Dockerfile
+locale/**/*.mo

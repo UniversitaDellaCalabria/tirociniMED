@@ -1,0 +1,60 @@
+{% load i18n %}
+<section id="summary" class="section-anchor mb-5" aria-labelledby="summary-title">
+  <h2 id="summary-title" class="h3">{% translate "Summary" %}</h2>
+  <div class="card-wrapper pb-0">
+    <div class="card card-bg no-after">
+      <div class="card-body">
+        <p class="d-flex flex-wrap gap-2 mb-2">
+          {% include "booking/student/_period_badge.html" with item_period=period %}
+          <span class="visually-hidden">{% translate "Requirements:" %}</span>
+          {% if progress.is_completed %}
+          <span class="badge bg-success">{% translate "Requirements met" %}</span>
+          {% elif period == PERIOD_ENDED %}
+          <span class="badge bg-danger">{% translate "Requirements not met" %}</span>
+          {% else %}
+          <span class="badge bg-secondary">{% translate "Requirements not met yet" %}</span>
+          {% endif %}
+        </p>
+
+        {% if progress.min_ects %}
+        <p class="h5 mb-1" id="summary-progress-label">{% translate "ECTS credits" %}</p>
+        <p class="mb-2">
+          {% blocktranslate with earned=progress.earned_ects|floatformat:"-2" required=progress.min_ects|floatformat:"-2" %}{{ earned }} of {{ required }} ECTS earned{% endblocktranslate %}
+        </p>
+        <div class="progress mb-3">
+          <div class="progress-bar" role="progressbar" style="width: {{ ects_percent }}%"
+               aria-valuenow="{{ ects_percent }}" aria-valuemin="0" aria-valuemax="100"
+               aria-labelledby="summary-progress-label"></div>
+        </div>
+        {% else %}
+        <p class="h5 mb-1" id="summary-progress-label">{% translate "Completed activities" %}</p>
+        <p class="mb-2">
+          {% blocktranslate with completed=completed_activities total=progress.activities|length %}{{ completed }} of {{ total }} activities completed: all of them are required{% endblocktranslate %}
+        </p>
+        <div class="progress mb-3">
+          <div class="progress-bar" role="progressbar" style="width: {{ activities_percent }}%"
+               aria-valuenow="{{ activities_percent }}" aria-valuemin="0" aria-valuemax="100"
+               aria-labelledby="summary-progress-label"></div>
+        </div>
+        {% endif %}
+
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">{% translate "Period" %}</dt>
+          <dd class="col-sm-8">
+            <time datetime="{{ apprenticeship.date_start|date:'Y-m-d' }}">{{ apprenticeship.date_start|date:"j F Y" }}</time>
+            –
+            <time datetime="{{ apprenticeship.date_end|date:'Y-m-d' }}">{{ apprenticeship.date_end|date:"j F Y" }}</time>
+          </dd>
+          <dt class="col-sm-4">{% translate "Cancellation" %}</dt>
+          <dd class="col-sm-8 mb-0">
+            {% if apprenticeship.cancellation_hours %}
+            {% blocktranslate count hours=apprenticeship.cancellation_hours %}Bookings can be cancelled until {{ hours }} hour before the start.{% plural %}Bookings can be cancelled until {{ hours }} hours before the start.{% endblocktranslate %}
+            {% else %}
+            {% translate "Bookings can be cancelled until the start." %}
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

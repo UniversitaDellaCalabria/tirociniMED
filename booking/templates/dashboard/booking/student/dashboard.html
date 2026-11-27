@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ apprenticeship.name }}{% endblock title %}
+
+{% block content %}
+<nav class="breadcrumb-container" aria-label="{% translate 'Breadcrumb' %}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'booking:student_home' %}?all=1">{% translate "My apprenticeships" %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ apprenticeship.name }}</li>
+  </ol>
+</nav>
+
+<h1 class="mb-1">{{ apprenticeship.name }}</h1>
+<p class="lead">
+  {% blocktranslate with cohort=apprenticeship.cohort year=apprenticeship.year semester=apprenticeship.get_semester_display %}Cohort {{ cohort }} · year {{ year }} · {{ semester }} semester{% endblocktranslate %}
+</p>
+
+<nav aria-label="{% translate 'On this page' %}">
+  <ul class="unical-tiles">
+    {% if progress.min_ects %}
+    {% blocktranslate asvar ects_value with earned=progress.earned_ects|floatformat:"-2" required=progress.min_ects|floatformat:"-2" %}{{ earned }} / {{ required }}{% endblocktranslate %}
+    {% include "core/_tile.html" with href="#summary" icon="certificate" label=_("ECTS credits") value=ects_value %}
+    {% else %}
+    {% blocktranslate asvar done_value with done=completed_activities total=progress.activities|length %}{{ done }} / {{ total }}{% endblocktranslate %}
+    {% include "core/_tile.html" with href="#summary" icon="certificate" label=_("Completed activities") value=done_value %}
+    {% endif %}
+    {% include "core/_tile.html" with href="#activities" icon="school" label=_("Apprenticeship activities") value=progress.activities|length %}
+    {% include "core/_tile.html" with href="#bookings" icon="calendar-event" label=_("Upcoming bookings") value=upcoming|length %}
+    {% include "core/_tile.html" with href="#activities" icon="clipboard-check" label=_("Available slots") value=bookable_slots %}
+    {% include "core/_tile.html" with href="#activities" icon="notebook" label=_("Diary") value=logged_bookings|length hint=_("days with validated entries") %}
+  </ul>
+</nav>
+
+  {% include "booking/student/_summary.html" %}
+  {% include "booking/student/_activities.html" %}
+  {% include "booking/student/_bookings.html" %}
+
+{% endblock content %}

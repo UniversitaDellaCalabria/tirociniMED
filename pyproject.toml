@@ -1,0 +1,20 @@
+[project]
+name = "gestionetirocini"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "design-django-theme>=2.18.1",
+    "django>=6.1.3",
+    "django-unfold>=0.110.1",
+    "nh3>=0.3.8",
+    "python-dotenv>=1.1",
+]
+
+[project.optional-dependencies]
+# Database drivers (SQLite needs none): uv sync --extra postgresql | mysql
+postgresql = ["psycopg[binary]>=3.2"]
+mysql = ["mysqlclient>=2.2"]
+# Application server of the docker image (needs a C compiler to build).
+server = ["uwsgi>=2.0.28"]

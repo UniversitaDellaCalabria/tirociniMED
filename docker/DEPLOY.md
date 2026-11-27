@@ -118,6 +118,7 @@ Valori da impostare sicuramente:
 | `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD` | password robuste e diverse: la prima è dell'utente dell'applicazione, la seconda di root di MariaDB |
 | `DB_NAME`, `DB_USER` | nome del database e utente (default `gestionetirocini`) |
 | `EMAIL_HOST` e seguenti | server SMTP di Ateneo; senza, le email finiscono solo nel log |
+| `DJANGO_ADMINS` | chi riceve per email gli errori del server (500), separati da virgola |
 | `DEFAULT_FROM_EMAIL` | mittente delle notifiche |
 | `FRONTEND_THEME` | `bootstrap_italia` o `dashboard` |
 | `NOTIFICATIONS_HOUR` | ora dell'invio giornaliero delle notifiche (default 18) |

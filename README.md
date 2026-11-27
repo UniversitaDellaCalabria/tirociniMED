@@ -83,6 +83,7 @@ Le impostazioni si danno con **variabili d'ambiente** o in un file di impostazio
 | 📁 `DJANGO_STATIC_ROOT` | cartella in cui `collectstatic` copia i file statici | `staticfiles/` |
 | ✉️ `DEFAULT_FROM_EMAIL` | mittente delle email | `webmaster@localhost` |
 | 📮 `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL` | server SMTP; senza `EMAIL_HOST` le email sono stampate in console | console |
+| 🚨 `DJANGO_ADMINS`, `SERVER_EMAIL`, `EMAIL_SUBJECT_PREFIX` | destinatari, mittente e prefisso dell'oggetto delle email sugli errori 500 (vedi [Log](#-log)) | nessuno, `DEFAULT_FROM_EMAIL`, `[Gestione Tirocini]` |
 | 📜 `DJANGO_LOG_LEVEL` | livello dei log | `DEBUG` in sviluppo, altrimenti `INFO` |
 | 🗄️ `DJANGO_LOG_TO_FILE` | `0` per non scrivere in `logs/` | `1` |
 
@@ -185,6 +186,16 @@ I logger delle app scrivono in console (raccolta da uWSGI in produzione) e, se `
 
 > [!NOTE]
 > I log non contengono dati personali: gli oggetti sono indicati come `Modello#id` (es. `ActivityUserLogBook#5: validated by User#3 (manager)`).
+
+| Dove | Cosa | Rotazione |
+|---|---|---|
+| `logs/gestionetirocini.log` (senza Docker) | log di Django | 5 MB × 10 file |
+| `logs/uwsgi/uwsgi.log` (Docker) | richieste, log di Django, notifiche giornaliere | ogni notte, 30 giorni |
+| `logs/nginx/access.log`, `error.log` (Docker) | accessi (esclusi gli statici) ed errori di nginx | ogni notte, 30 giorni |
+| `logs/mysql/error.log` (Docker) | avvio, arresto ed errori di MariaDB | ogni notte, 30 giorni |
+| `docker compose logs` | solo l'output dei container (es. avvio di `web`) | 3 × 10 MB per container |
+
+📧 **Errori 500 per email**: con `DJANGO_DEBUG=0`, gli errori del server e i rifiuti di sicurezza sono inviati agli indirizzi di `DJANGO_ADMINS` (separati da virgola; vuoto = nessuno), dal mittente `SERVER_EMAIL`. Il report è ridotto (`core/error_reporting.py`): metodo e percorso senza parametri, `User#id` e traceback, senza variabili locali né dati della richiesta, così l'email non contiene dati personali.
 
 ## 🌍 Traduzioni
 

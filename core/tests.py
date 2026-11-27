@@ -2,6 +2,7 @@ import datetime
 
 from django.core.checks import Error
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import path
 
 from .checks import check_frontend_theme
 
@@ -172,3 +173,45 @@ class DatabaseConfigTests(SimpleTestCase):
 
         with self.assertRaises(ValueError):
             build_databases({"DB_ENGINE": "oracle"}, Path("."))
+
+
+def _failing_view(request):
+    raise RuntimeError("boom")
+
+
+# URLs of ErrorEmailTests (ROOT_URLCONF="core.tests").
+urlpatterns = [
+    path("errore/", _failing_view),
+]
+
+
+@override_settings(ROOT_URLCONF="core.tests", DEBUG=False, ADMINS=["admin@example.org"])
+class ErrorEmailTests(TestCase):
+    """Server errors are emailed to the ADMINS with the reduced report."""
+
+    def test_500_is_emailed_without_request_data(self):
+        from django.core import mail
+
+        from accounts.models import User
+
+        user = User.objects.create_user(username="RSSMRA80A01D086X", first_name="Mario", last_name="Rossi")
+        self.client.raise_request_exception = False
+        self.client.force_login(user)
+        response = self.client.post("/errore/?cerca=Rossi", {"text": "diario segreto"})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["admin@example.org"])
+        self.assertIn("Request: POST /errore/", message.body)
+        self.assertIn(f"User: User#{user.pk}", message.body)
+        self.assertIn("RuntimeError: boom", message.body)
+        for personal in ("Rossi", "Mario", "RSSMRA80A01D086X", "diario segreto"):
+            self.assertNotIn(personal, message.body + message.subject)
+
+    @override_settings(ADMINS=[])
+    def test_nothing_sent_without_admins(self):
+        from django.core import mail
+
+        self.client.raise_request_exception = False
+        self.assertEqual(self.client.get("/errore/").status_code, 500)
+        self.assertEqual(mail.outbox, [])

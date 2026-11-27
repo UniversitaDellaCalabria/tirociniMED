@@ -335,6 +335,12 @@ LOGGING = build_logging(level=LOG_LEVEL, to_file=LOG_TO_FILE, log_dir=LOG_DIR, t
 # Sender of the notification emails (set the real address in production).
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "webmaster@localhost")
 
+# Who receives the server errors (500) by email, comma separated; nobody if
+# empty. Reduced report without personal data (core.error_reporting).
+ADMINS = env_list("DJANGO_ADMINS")
+SERVER_EMAIL = env("SERVER_EMAIL", DEFAULT_FROM_EMAIL)
+EMAIL_SUBJECT_PREFIX = env("EMAIL_SUBJECT_PREFIX", "[Gestione Tirocini]") + " "
+
 # Public address of the service, used to build the links in the emails
 # (also in the emails sent by the scheduled commands, without a request).
 SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")

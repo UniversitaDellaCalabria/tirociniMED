@@ -24,6 +24,11 @@ def build_logging(level="INFO", to_file=True, log_dir=None, testing=False):
         testing: If True, the console shows only critical messages and the
             file is test.log (tests trigger many refusals on purpose).
 
+    Errors of the "django" logger (500 errors, security refusals) are also
+    emailed to the ADMINS when DEBUG is off, with the reduced report of
+    core.error_reporting (no personal data); nothing is sent if ADMINS is
+    empty.
+
     Returns:
         The dict for the LOGGING setting.
     """
@@ -46,6 +51,12 @@ def build_logging(level="INFO", to_file=True, log_dir=None, testing=False):
             "level": level,
         }
     names = list(handlers)
+    handlers["mail_admins"] = {
+        "class": "django.utils.log.AdminEmailHandler",
+        "level": "ERROR",
+        "filters": ["require_debug_false"],
+        "reporter_class": "core.error_reporting.MinimalExceptionReporter",
+    }
     return {
         "version": 1,
         "disable_existing_loggers": False,
@@ -55,9 +66,12 @@ def build_logging(level="INFO", to_file=True, log_dir=None, testing=False):
                 "style": "{",
             },
         },
+        "filters": {
+            "require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
+        },
         "handlers": handlers,
         "loggers": {
             **{app: {"handlers": names, "level": level, "propagate": False} for app in PROJECT_APPS},
-            "django": {"handlers": names, "level": "INFO", "propagate": False},
+            "django": {"handlers": [*names, "mail_admins"], "level": "INFO", "propagate": False},
         },
     }

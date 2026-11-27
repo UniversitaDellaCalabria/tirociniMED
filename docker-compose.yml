@@ -15,11 +15,13 @@ services:
     # docker network.
     ports:
       - "127.0.0.1:${DB_HOST_PORT:-3306}:3306"
+    # Database, user and password created at the first start (empty volume)
+    # from the same DB_* values Django uses: written once in .env.
     environment:
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
-      MARIADB_USER: ${MARIADB_USER}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME:-gestionetirocini}
+      MARIADB_USER: ${DB_USER:-gestionetirocini}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env}
       TZ: Europe/Rome
     # The log directory is a bind mount created by docker as root: given to
     # the mysql user before starting the server.
@@ -53,12 +55,13 @@ services:
     env_file:
       - .env
     environment:
+      # The db container of this stack, whatever .env says for running
+      # without Docker; name, user and password are the DB_* of .env.
       DB_ENGINE: mariadb
       DB_HOST: db
       DB_PORT: "3306"
-      DB_NAME: ${MARIADB_DATABASE}
-      DB_USER: ${MARIADB_USER}
-      DB_PASSWORD: ${MARIADB_PASSWORD}
+      DB_NAME: ${DB_NAME:-gestionetirocini}
+      DB_USER: ${DB_USER:-gestionetirocini}
       # The application never needs the root password of the database.
       MARIADB_ROOT_PASSWORD: ""
       DJANGO_STATIC_ROOT: /app/static

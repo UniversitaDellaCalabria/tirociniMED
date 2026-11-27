@@ -76,7 +76,7 @@ Le impostazioni si danno con **variabili d'ambiente** o in un file di impostazio
 | 🐞 `DJANGO_DEBUG` | `0` in produzione | `1` |
 | 🔑 `DJANGO_SECRET_KEY` | chiave segreta, obbligatoria con `DJANGO_DEBUG=0` | chiave di sviluppo |
 | 🖥️ `DJANGO_ALLOWED_HOSTS` | host ammessi, separati da virgola | nessuno |
-| 🎨 `FRONTEND_THEME` | tema dell'interfaccia: `bootstrap_italia`, `dashboard` | `bootstrap_italia` |
+| 🎨 `FRONTEND_THEME` | tema dell'interfaccia: `bootstrap_italia`, `dashboard` | `dashboard` |
 | 🌐 `SITE_URL` | indirizzo pubblico, per i link nelle email; con `https://` i cookie diventano solo HTTPS | `http://localhost:8000` |
 | 🛡️ `DJANGO_CSRF_TRUSTED_ORIGINS` | origini fidate per il CSRF, separate da virgola | `SITE_URL` |
 | 🔀 `DJANGO_SECURE_PROXY_SSL_HEADER` | `1` dietro un proxy che imposta sempre `X-Forwarded-Proto` | `0` |
@@ -100,6 +100,9 @@ SQLite in sviluppo; **PostgreSQL** o **MariaDB/MySQL** in produzione, con le var
 | `DB_USER`, `DB_PASSWORD` | credenziali | vuoti |
 | `DB_HOST`, `DB_PORT` | server | `localhost`, porta standard |
 | `DB_CONN_MAX_AGE` | secondi di vita di una connessione | `60` |
+
+> [!NOTE]
+> Con Docker `DB_NAME`, `DB_USER` e `DB_PASSWORD` servono anche a MariaDB per creare database e utente al primo avvio; `DB_ENGINE`, `DB_HOST` e `DB_PORT` li imposta il compose. In più serve solo `MARIADB_ROOT_PASSWORD`.
 
 Driver (dipendenze opzionali):
 

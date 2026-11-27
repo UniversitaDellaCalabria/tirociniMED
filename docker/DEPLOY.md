@@ -115,7 +115,8 @@ Valori da impostare sicuramente:
 | `DJANGO_ALLOWED_HOSTS` | lo stesso dominio (più domini separati da virgola) |
 | `SITE_URL` | `https://` + dominio, usato nei link delle email |
 | `DJANGO_SECRET_KEY` | una chiave casuale, vedi sotto |
-| `MARIADB_PASSWORD`, `MARIADB_ROOT_PASSWORD` | password robuste e diverse |
+| `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD` | password robuste e diverse: la prima è dell'utente dell'applicazione, la seconda di root di MariaDB |
+| `DB_NAME`, `DB_USER` | nome del database e utente (default `gestionetirocini`) |
 | `EMAIL_HOST` e seguenti | server SMTP di Ateneo; senza, le email finiscono solo nel log |
 | `DEFAULT_FROM_EMAIL` | mittente delle notifiche |
 | `FRONTEND_THEME` | `bootstrap_italia` o `dashboard` |

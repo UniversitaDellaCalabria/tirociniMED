@@ -79,6 +79,14 @@ Le impostazioni si danno con **variabili d'ambiente** o in un file di impostazio
 | 🎨 `FRONTEND_THEME` | tema dell'interfaccia: `bootstrap_italia`, `dashboard` | `dashboard` |
 | 🌐 `SITE_URL` | indirizzo pubblico, per i link nelle email; con `https://` i cookie diventano solo HTTPS | `http://localhost:8000` |
 | 🛡️ `DJANGO_CSRF_TRUSTED_ORIGINS` | origini fidate per il CSRF, separate da virgola | `SITE_URL` |
+| 🍪 `DJANGO_SESSION_COOKIE_SECURE`, `DJANGO_CSRF_COOKIE_SECURE` | cookie di sessione e CSRF solo su HTTPS | `1` se `SITE_URL` è `https://` |
+| ⏱️ `DJANGO_SESSION_EXPIRE_AT_BROWSER_CLOSE` | la sessione termina alla chiusura del browser | `1` |
+| ⏳ `DJANGO_SESSION_COOKIE_AGE` | durata massima della sessione, in secondi | `28800` (8 ore) |
+| 🔄 `DJANGO_SESSION_SAVE_EVERY_REQUEST` | `1`: la durata riparte a ogni richiesta (è il tempo massimo di inattività); `0`: durata fissa dal login | `1` |
+| 🔒 `DJANGO_SECURE_SSL_REDIRECT`, `DJANGO_SECURE_HSTS_SECONDS`, `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS`, `DJANGO_SECURE_HSTS_PRELOAD` | redirect HTTPS e HSTS da Django; di solito li gestisce nginx | `0` |
+
+> [!NOTE]
+> Sempre attivi: cookie `HttpOnly` e `SameSite=Lax`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` e `Cross-Origin-Opener-Policy` `same-origin`. Le sessioni scadute sono cancellate ogni notte alle 3:30 (`clearsessions`, dal cron di uWSGI).
 | 🔀 `DJANGO_SECURE_PROXY_SSL_HEADER` | `1` dietro un proxy che imposta sempre `X-Forwarded-Proto` | `0` |
 | 📁 `DJANGO_STATIC_ROOT` | cartella in cui `collectstatic` copia i file statici | `staticfiles/` |
 | ✉️ `DEFAULT_FROM_EMAIL` | mittente delle email | `webmaster@localhost` |

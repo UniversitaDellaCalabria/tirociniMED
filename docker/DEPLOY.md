@@ -379,6 +379,24 @@ Da adattare: `metadata` (URL o file dei metadata dell'IdP), `contact_person`, gl
 > [!IMPORTANT]
 > In questo progetto **username = codice fiscale** in maiuscolo (gli studenti importati con le iscrizioni hanno già questo username). Scegli l'attributo dell'IdP che porta il codice fiscale; lo SPID lo invia come `TINIT-<CF>` e il prefisso va tolto prima del confronto.
 
+#### Mappe degli attributi
+
+Le mappe traducono i nomi OID inviati dall'IdP (`urn:oid:...`) nei nomi brevi usati in `SAML_ATTRIBUTE_MAPPING` (`mail`, `sn`, `schacPersonalUniqueID`…). Senza configurazione si usano quelle incluse in pysaml2; per la mappa completa di Ateneo (eduPerson, SCHAC, SPID):
+
+```bash
+mkdir -p saml/attribute-maps
+curl -fsSL -o saml/attribute-maps/saml_uri.py \
+  https://raw.githubusercontent.com/UniversitaDellaCalabria/saml2_sp/main/attribute-maps/saml_uri.py
+```
+
+e in `saml/settings.py` togli il commento a `"attribute_map_dir": str(SAML_DIR / "attribute-maps")`.
+
+> [!NOTE]
+> La cartella **sostituisce** le mappe di pysaml2: ogni file `.py` al suo interno è caricato come mappa (non metterci altri file, nemmeno `__init__.py`). `saml_uri.py` copre il formato OID, standard per Shibboleth e IDEM; se l'IdP invia anche altri formati, copia lì le mappe corrispondenti da pysaml2 (`saml2/attributemaps/`: `basic.py`, `shibboleth_uri.py`…). Dopo aver cambiato una mappa: `touch saml/settings.py`.
+
+> [!TIP]
+> **Attributi richiesti nei metadata** (`optional_attributes` / `required_attributes` di `SAML_CONFIG`): gli IdP basati su pysaml2, come quelli di Ateneo, rilasciano **solo** gli attributi dichiarati, tra quelli che possiedono; senza dichiarazioni rilasciano tutto ciò che la loro politica prevede per l'SP. Dichiarali quindi solo per limitare ciò che ricevi, o per SPID/CIE, dove sono rilasciati solo quelli dichiarati nei metadata registrati. Dopo ogni modifica l'IdP deve ricaricare i metadata dell'SP.
+
 ### 11.2 Chiave e certificato del Service Provider
 
 ```bash

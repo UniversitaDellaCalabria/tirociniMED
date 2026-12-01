@@ -41,8 +41,13 @@ SAML_CONFIG = {
     "debug": False,
     "xmlsec_binary": get_xmlsec_binary(["/usr/bin/xmlsec1", "/opt/local/bin"]),
     "entityid": f"{BASE_URL}/metadata/",
-    # Custom attribute maps: uncomment if saml/attribute-maps/ exists,
-    # otherwise the maps shipped with pysaml2 are used.
+    # Custom attribute maps (OID -> friendly name): uncomment if
+    # saml/attribute-maps/ exists, otherwise the maps shipped with pysaml2 are
+    # used. The folder REPLACES those maps: every .py file in it is loaded as
+    # a map (no other files there), so add all the formats your IdP sends.
+    # Complete map of the University (eduPerson, SCHAC, SPID):
+    #   curl -fsSL -o saml/attribute-maps/saml_uri.py https://raw.githubusercontent.com/UniversitaDellaCalabria/saml2_sp/main/attribute-maps/saml_uri.py
+    # After changing a map: touch saml/settings.py (uWSGI reloads).
     # "attribute_map_dir": str(SAML_DIR / "attribute-maps"),
     "service": {
         "sp": {
@@ -58,14 +63,19 @@ SAML_CONFIG = {
                     (f"{BASE_URL}/ls/post/", saml2.BINDING_HTTP_POST),
                 ],
             },
-            # Attributes requested to the IdP.
-            "optional_attributes": [
-                # SPID
-                "fiscalNumber", "name", "familyName", "email",
-                # R&S / eduGAIN
-                "eduPersonPrincipalName", "schacPersonalUniqueID",
-                "givenName", "sn", "mail",
-            ],
+            # Attributes requested to the IdP (RequestedAttribute in the SP
+            # metadata). WARNING: pysaml2-based IdPs (like the University
+            # ones) then release ONLY these attributes, among the ones they
+            # have; without the list they release everything their policy
+            # allows to this SP. Declare them only to restrict what you get,
+            # or for SPID/CIE, where only the declared ones are released.
+            # The names must be in the attribute maps. After a change the IdP
+            # must reload the SP metadata.
+            # "optional_attributes": [
+            #     "eduPersonPrincipalName", "schacPersonalUniqueID",
+            #     "givenName", "sn", "mail",
+            # ],
+            # "required_attributes": [],
             "allow_unknown_attributes": True,
             "force_authn": False,
             "authn_requests_signed": True,

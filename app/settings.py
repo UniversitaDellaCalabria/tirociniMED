@@ -353,8 +353,40 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", [SITE_URL])
 if env_bool("DJANGO_SECURE_PROXY_SSL_HEADER", False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# Cookies only over HTTPS when the public address is HTTPS.
-SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SITE_URL.startswith("https://")
+# Session and CSRF cookies sent only over HTTPS ("Secure" flag). By default
+# when the public address (SITE_URL) is HTTPS.
+SESSION_COOKIE_SECURE = env_bool("DJANGO_SESSION_COOKIE_SECURE", SITE_URL.startswith("https://"))
+CSRF_COOKIE_SECURE = env_bool("DJANGO_CSRF_COOKIE_SECURE", SESSION_COOKIE_SECURE)
+
+# --- Session -------------------------------------------------------------------
+# The session ends when the browser is closed (session cookie without expiry;
+# some browsers keep it when they restore the previous session, so
+# SESSION_COOKIE_AGE still applies).
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool("DJANGO_SESSION_EXPIRE_AT_BROWSER_CLOSE", True)
+# Maximum duration of a session, in seconds.
+SESSION_COOKIE_AGE = int(env("DJANGO_SESSION_COOKIE_AGE", str(8 * 60 * 60)))
+# 1 = the duration restarts at every request, so SESSION_COOKIE_AGE becomes
+# the maximum inactivity; 0 = fixed duration from the login.
+SESSION_SAVE_EVERY_REQUEST = env_bool("DJANGO_SESSION_SAVE_EVERY_REQUEST", True)
+# Cookies not readable by JavaScript and not sent by other sites' requests.
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
+
+# --- HTTPS and headers --------------------------------------------------------
+# Redirect HTTP to HTTPS in Django (usually nginx already does it).
+SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", False)
+# HSTS: browsers use only HTTPS for this site for the given seconds (usually
+# set by nginx; 0 = not sent by Django). Raise it only when HTTPS works.
+SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", False)
+# Pages never shown inside frames of other sites; no MIME sniffing; the
+# address of the page is sent only to the same site.
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 # SMTP server when EMAIL_HOST is set, otherwise the emails are printed in
 # the console (development).

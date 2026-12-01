@@ -325,3 +325,26 @@ class SamlOnlyUrlsTests(SimpleTestCase):
         self.assertRedirects(response, "/saml2/login/?next=/tutor/", fetch_redirect_response=False)
         response = self.client.get("/admin/login/?next=/admin/")
         self.assertRedirects(response, "/saml2/login/?next=/admin/", fetch_redirect_response=False)
+
+
+class SessionSecurityTests(TestCase):
+    """Session settings: ends at browser close, limited duration, safe cookies."""
+
+    def test_session_cookie_without_expiry_and_limited_duration(self):
+        from django.conf import settings
+
+        from accounts.models import User
+
+        User.objects.create_user(username="RSSMRA80A01D086X", password="pw-for-tests-123")
+        response = self.client.post("/login/", {"username": "RSSMRA80A01D086X", "password": "pw-for-tests-123"})
+        self.assertEqual(response.status_code, 302)
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME]
+        # No expiry: the browser deletes it when it is closed.
+        self.assertEqual(cookie["expires"], "")
+        self.assertEqual(cookie["max-age"], "")
+        self.assertTrue(cookie["httponly"])
+        self.assertEqual(cookie["samesite"], "Lax")
+        # The session in the database expires after SESSION_COOKIE_AGE.
+        self.assertEqual(self.client.session.get_expiry_age(), settings.SESSION_COOKIE_AGE)
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 8 * 60 * 60)
+        self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)

@@ -348,3 +348,67 @@ class SessionSecurityTests(TestCase):
         self.assertEqual(self.client.session.get_expiry_age(), settings.SESSION_COOKIE_AGE)
         self.assertEqual(settings.SESSION_COOKIE_AGE, 8 * 60 * 60)
         self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)
+
+
+class LogoutTests(TestCase):
+    """Logout: local for password users, SAML Single Logout for SAML users."""
+
+    def setUp(self):
+        from accounts.models import User
+
+        self.user = User.objects.create_user(username="RSSMRA80A01D086X")
+
+    def test_local_logout(self):
+        self.client.force_login(self.user)
+        response = self.client.post("/logout/")
+        self.assertRedirects(response, "/login/", fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logout_needs_post(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get("/logout/").status_code, 405)
+
+    def test_saml_user_goes_through_single_logout(self):
+        import importlib
+
+        from django.urls import clear_url_caches
+
+        import app.urls
+        from app.saml_config import LOCAL_BACKEND, SAML_BACKEND
+
+        def reload_urls():
+            clear_url_caches()
+            importlib.reload(app.urls)
+
+        overrides = override_settings(
+            SAML_ENABLED=True, AUTHENTICATION_BACKENDS=[LOCAL_BACKEND, SAML_BACKEND]
+        )
+        overrides.enable()
+        self.addCleanup(reload_urls)
+        self.addCleanup(overrides.disable)
+        reload_urls()
+
+        self.client.force_login(self.user, backend=SAML_BACKEND)
+        response = self.client.post("/logout/")
+        self.assertRedirects(response, "/saml2/logout/", fetch_redirect_response=False)
+        # A password user of the same site is logged out locally.
+        self.client.force_login(self.user, backend=LOCAL_BACKEND)
+        response = self.client.post("/logout/")
+        self.assertRedirects(response, "/login/", fetch_redirect_response=False)
+
+    def test_saml_logout_without_idp_session_goes_to_login(self):
+        from unittest import mock
+
+        from django.http import HttpResponseBadRequest
+        from django.test import RequestFactory
+        from djangosaml2.views import LogoutInitView
+
+        from core.saml_views import SamlLogoutInitView
+
+        request = RequestFactory().get("/saml2/logout/")
+        with mock.patch.object(
+            LogoutInitView, "get", return_value=HttpResponseBadRequest("You are not logged in any IdP/AA")
+        ):
+            response = SamlLogoutInitView().get(request)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/login/")

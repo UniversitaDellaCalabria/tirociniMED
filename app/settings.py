@@ -195,6 +195,8 @@ STATIC_ROOT = Path(env("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
 # Authentication: local login for now.
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
+# After the logout: the login page (with SAML the IdP login, its session
+# having been closed by the Single Logout, see core.views.logout_view).
 LOGOUT_REDIRECT_URL = "login"
 
 

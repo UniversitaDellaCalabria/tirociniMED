@@ -73,6 +73,9 @@ def configure_login(settings, saml_enabled, local_login_enabled, saml_file):
             raise ImproperlyConfigured(
                 f"SAML_ENABLED is on but the SAML settings file {saml_file} does not exist."
             )
+        # Defaults that the SAML settings file can override. Logout errors of
+        # the IdP do not stop the logout: the local session is already closed.
+        settings["SAML_IGNORE_LOGOUT_ERRORS"] = True
         settings.update(load_saml_settings(saml_file))
         settings["INSTALLED_APPS"] = [*settings["INSTALLED_APPS"], "djangosaml2"]
         settings["MIDDLEWARE"] = [*settings["MIDDLEWARE"], "djangosaml2.middleware.SamlSessionMiddleware"]

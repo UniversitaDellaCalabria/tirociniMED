@@ -192,12 +192,16 @@ STATIC_URL = 'static/'
 STATIC_ROOT = Path(env("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
 
 
-# Authentication: local login for now.
+# Authentication (SAML login, see app.saml_config, changes LOGIN_URL).
+from django.urls import reverse_lazy  # noqa: E402
+
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 # After the logout: the login page (with SAML the IdP login, its session
 # having been closed by the Single Logout, see core.views.logout_view).
-LOGOUT_REDIRECT_URL = "login"
+# A URL, not the URL name: djangosaml2 uses this setting as it is in some
+# logout paths, and "login" would become the relative /saml2/logout/login.
+LOGOUT_REDIRECT_URL = reverse_lazy("login")
 
 
 # Admin theme (django-unfold)

@@ -396,6 +396,14 @@ class LogoutTests(TestCase):
         response = self.client.post("/logout/")
         self.assertRedirects(response, "/login/", fetch_redirect_response=False)
 
+    def test_djangosaml2_logout_paths_reach_the_login(self):
+        """djangosaml2 redirects to LOGOUT_REDIRECT_URL without resolving it."""
+        from django.conf import settings
+        from django.http import HttpResponseRedirect
+
+        response = HttpResponseRedirect(getattr(settings, "LOGOUT_REDIRECT_URL", "/"))
+        self.assertEqual(response["Location"], "/login/")
+
     def test_saml_logout_without_idp_session_goes_to_login(self):
         from unittest import mock
 

@@ -1444,6 +1444,9 @@ class ActorRoleTests(ServiceTestCase):
         with self.assertLogs("booking.services", level="INFO") as logs:
             services.add_log_entry(self.booking, self.tutor_user, "Text")
         self.assertTrue(any("created by User#" in line and "(tutor)" in line for line in logs.output))
+        # The logs name the student of the entry and the user doing the action.
+        student = self.booking.enrollment.user
+        self.assertTrue(any(f"[User#{student.pk} {student.username}" in line for line in logs.output))
 
 
 class ActivityCardsTests(ServiceTestCase):

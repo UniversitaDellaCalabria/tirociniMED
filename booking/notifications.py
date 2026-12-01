@@ -22,6 +22,7 @@ from django.urls import reverse
 from django.utils import formats, timezone, translation
 from django.utils.translation import gettext as _, ngettext
 
+from core.log_format import describe_user
 from . import visibility
 
 logger = logging.getLogger(__name__)
@@ -79,7 +80,7 @@ def send(user, subject, heading, paragraphs=(), details=(), action=None, event="
         None.
     """
     if not user or not user.email:
-        logger.debug("Email %s to User#%s skipped: no address", event, getattr(user, "pk", None))
+        logger.debug("Email %s to %s skipped: no address", event, describe_user(user))
         return
 
     def deliver():
@@ -102,9 +103,9 @@ def send(user, subject, heading, paragraphs=(), details=(), action=None, event="
         try:
             message.send()
         except Exception:
-            logger.exception("Email %s to User#%s failed", event, user.pk)
+            logger.exception("Email %s to %s failed", event, describe_user(user))
         else:
-            logger.info("Email %s sent to User#%s", event, user.pk)
+            logger.info("Email %s sent to %s", event, describe_user(user))
 
     transaction.on_commit(deliver)
 

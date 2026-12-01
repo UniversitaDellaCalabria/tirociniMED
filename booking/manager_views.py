@@ -22,6 +22,7 @@ from django.views.decorators.http import require_POST
 
 from apprenticeship.models import ActivityDepartment
 
+from core.log_format import describe_user
 from . import services, visibility
 from .models import ActivityUserLogBook, LogBookStatus
 
@@ -69,7 +70,7 @@ def _require_manager(request):
         PermissionDenied: If the user is not a manager.
     """
     if not is_manager_user(request.user):
-        logger.warning("User#%s denied access to the manager area", request.user.pk)
+        logger.warning("%s denied access to the manager area", describe_user(request.user))
         raise PermissionDenied
 
 
@@ -165,8 +166,8 @@ def home(request):
     counts = {"to_take_count": len(to_take), "taken_count": len(taken), "validated_count": len(validated)}
     to_take, taken, validated = _collapse_groups(to_take), _collapse_groups(taken), _collapse_groups(validated)
     logger.debug(
-        "Manager page for User#%s: %s to take, %s taken, %s recently validated",
-        request.user.pk, len(to_take), len(taken), len(validated),
+        "Manager page for %s: %s to take, %s taken, %s recently validated",
+        describe_user(request.user), len(to_take), len(taken), len(validated),
     )
     context = {
         "to_take": to_take,

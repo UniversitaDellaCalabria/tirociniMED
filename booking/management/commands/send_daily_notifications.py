@@ -22,6 +22,7 @@ from django.utils import timezone, translation
 from apprenticeship.models import ActivityDepartment, Tutor
 from booking import notifications, visibility
 from core.dates import local_day_range
+from core.log_format import describe_user
 from booking.manager_views import managed_activity_departments
 from booking.tutor_views import tutor_activity_departments
 from booking.models import (
@@ -85,7 +86,7 @@ class Command(BaseCommand):
         for booking in bookings:
             count += 1
             if dry_run:
-                self.stdout.write(f"Reminder to User#{booking.enrollment.user_id} for ActivityUserBooking#{booking.pk}")
+                self.stdout.write(f"Reminder to {describe_user(booking.enrollment.user)} for ActivityUserBooking#{booking.pk}")
                 continue
             notifications.reminder(booking)
             booking.reminder_sent_at = timezone.now()
@@ -126,7 +127,7 @@ class Command(BaseCommand):
                 continue
             count += 1
             if dry_run:
-                self.stdout.write(f"Diary summary to User#{user.pk}: {to_write} to write, {waiting} to review")
+                self.stdout.write(f"Diary summary to {describe_user(user)}: {to_write} to write, {waiting} to review")
                 continue
             notifications.daily_digest(user, to_write, waiting)
         return count
@@ -194,7 +195,7 @@ class Command(BaseCommand):
             )
             if dry_run:
                 self.stdout.write(
-                    f"Booked students summary '{schedule}' to User#{user.pk}: {len(user_slots)} slots"
+                    f"Booked students summary '{schedule}' to {describe_user(user)}: {len(user_slots)} slots"
                 )
                 continue
             notifications.roster_summary(user, schedule, start, end, user_slots)

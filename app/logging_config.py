@@ -6,7 +6,9 @@ under uWSGI (which collects stdout/stderr):
     from app.logging_config import build_logging
     LOGGING = build_logging(level="INFO", to_file=False)
 
-Logs never contain personal data: objects are written as "Model#id".
+The logs are collected only by the University: users are written with their
+personal data (codice fiscale, name, email), see core.log_format. Free texts
+(diary, notes) only by length.
 """
 
 # Project apps whose loggers are configured.

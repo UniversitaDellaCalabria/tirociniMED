@@ -325,7 +325,8 @@ UNFOLD = {
 # if LOG_TO_FILE, to a rotating file in logs/. Environment variables:
 # DJANGO_LOG_LEVEL (default DEBUG with DEBUG, else INFO) and DJANGO_LOG_TO_FILE
 # (default 1; 0 to disable). A local settings file can rebuild LOGGING with
-# app.logging_config.build_logging. Logs never contain personal data.
+# app.logging_config.build_logging. Users are written with their personal
+# data (core.log_format).
 
 from app.logging_config import build_logging  # noqa: E402
 

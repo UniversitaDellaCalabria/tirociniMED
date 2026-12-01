@@ -194,7 +194,7 @@ Con `--dry-run` il comando mostra cosa invierebbe, senza inviare né salvare nul
 I logger delle app scrivono in console (raccolta da uWSGI in produzione) e, se `DJANGO_LOG_TO_FILE` è attivo, in `logs/gestionetirocini.log` (file a rotazione). Ogni operazione dei servizi registra chiamata, esito o motivo del rifiuto.
 
 > [!NOTE]
-> I log non contengono dati personali: gli oggetti sono indicati come `Modello#id` (es. `ActivityUserLogBook#5: validated by User#3 (manager)`).
+> I log sono raccolti solo dall'Ateneo e **contengono i dati degli utenti**: codice fiscale, cognome, nome ed email accanto all'id (`core/log_format.py`). Prenotazioni, iscrizioni e voci di diario indicano anche lo studente. Esempio: `ActivityUserLogBook#5(status=3) [User#8 RSSMRA80A01D086X Rossi Mario <mario.rossi@unical.it>]: validated by User#3 VRDLGI70A01D086Z Verdi Luigi <luigi.verdi@unical.it> (manager)`. I testi liberi (diario, note) sono indicati solo dalla lunghezza.
 
 | Dove | Cosa | Rotazione |
 |---|---|---|

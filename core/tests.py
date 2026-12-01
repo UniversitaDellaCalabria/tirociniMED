@@ -420,3 +420,28 @@ class LogoutTests(TestCase):
             response = SamlLogoutInitView().get(request)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], "/login/")
+
+
+class LogFormatTests(TestCase):
+    """core.log_format: users and their objects written with personal data."""
+
+    def test_describe_user(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        from accounts.models import User
+        from core.log_format import describe_user
+
+        user = User.objects.create_user(
+            username="RSSMRA80A01D086X", first_name="Mario", last_name="Rossi", email="mario.rossi@unical.it"
+        )
+        self.assertEqual(describe_user(user), f"User#{user.pk} RSSMRA80A01D086X Rossi Mario <mario.rossi@unical.it>")
+        other = User.objects.create_user(username="operatore", taxpayer_id="VRDLGI70A01D086Z")
+        self.assertEqual(describe_user(other), f"User#{other.pk} operatore CF VRDLGI70A01D086Z")
+        self.assertEqual(describe_user(AnonymousUser()), "anonymous")
+        self.assertEqual(describe_user(None), "anonymous")
+
+    def test_describe_texts_only_by_length(self):
+        from core.log_format import describe
+
+        self.assertEqual(describe("diario del giorno"), "<text, 17 chars>")
+        self.assertEqual(describe(None), "None")

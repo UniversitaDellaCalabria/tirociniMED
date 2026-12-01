@@ -27,6 +27,7 @@ from django.views.decorators.http import require_POST
 
 from apprenticeship.models import ActivityDepartment
 from core.dates import local_day_filter, local_day_range
+from core.log_format import describe, describe_user
 
 from . import notifications, services, visibility
 from .manager_views import managed_activity_departments
@@ -642,7 +643,7 @@ def diary(request, booking_id, entry_id=None):
             timezone.localtime(booking.availability.date_start).date()
         ),
     }
-    logger.debug("Diary page of ActivityUserBooking#%s for User#%s", booking.pk, request.user.pk)
+    logger.debug("Diary page of %s for %s", describe(booking), describe_user(request.user))
     return render(request, "booking/tutor/diary.html", context)
 
 
@@ -899,7 +900,7 @@ def diary_history(request):
     # Filters kept in the pagination links.
     filters = request.GET.copy()
     filters.pop("pagina", None)
-    logger.debug("Diary history (%s area) for User#%s: %s entries", area, request.user.pk, page.paginator.count)
+    logger.debug("Diary history (%s area) for %s: %s entries", area, describe_user(request.user), page.paginator.count)
     context = {
         "form": form,
         "page": page,

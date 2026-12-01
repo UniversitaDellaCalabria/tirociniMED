@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 
 from apprenticeship.models import Apprenticeship
 from core.dates import local_day_range
+from core.log_format import describe_user
 from booking.models import (
     SEAT_STATUSES,
     ActivityAvailability,
@@ -104,5 +105,5 @@ def dashboard_callback(request, context):
             for slot in today_slots
         ],
     }
-    logger.debug("Admin dashboard for User#%s", request.user.pk)
+    logger.debug("Admin dashboard for %s", describe_user(request.user))
     return context

@@ -8,6 +8,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from app.saml_config import SAML_BACKEND
+from core.log_format import describe_user
 
 from booking.models import Enrollment
 from booking.visibility import enrollment_q
@@ -36,7 +37,7 @@ def home(request):
         return redirect("booking:student_home")
     if is_tutor_user(request.user):
         return redirect("tutor:day")
-    logger.info("User#%s has no frontend role", request.user.pk)
+    logger.info("%s has no frontend role", describe_user(request.user))
     return render(request, "core/no_role.html")
 
 
@@ -57,10 +58,10 @@ def logout_view(request):
         A redirect to the SAML logout or to the login page.
     """
     if settings.SAML_ENABLED and request.session.get(BACKEND_SESSION_KEY) == SAML_BACKEND:
-        logger.info("User#%s: SAML logout", request.user.pk)
+        logger.info("%s: SAML logout", describe_user(request.user))
         return redirect("saml2_logout")
     if request.user.is_authenticated:
-        logger.info("User#%s: local logout", request.user.pk)
+        logger.info("%s: local logout", describe_user(request.user))
     auth.logout(request)
     return redirect(settings.LOGOUT_REDIRECT_URL)
 

@@ -25,6 +25,7 @@ import nh3
 
 from apprenticeship.models import ApprenticeshipActivity
 
+from core.log_format import describe, describe_user
 from . import notifications, visibility
 from .models import (
     ActivityAvailability,
@@ -50,29 +51,6 @@ class BookingError(ValidationError):
 logger = logging.getLogger(__name__)
 
 
-def _describe(value):
-    """
-    Describes a value for the logs without personal data: model instances
-    as "Model#pk" (with their status, if any), texts only by length.
-
-    Args:
-        value: Any argument or result of a service.
-
-    Returns:
-        A short string.
-    """
-    pk = getattr(value, "pk", None)
-    if pk is not None:
-        status = getattr(value, "status", None)
-        suffix = f"(status={status})" if status is not None else ""
-        return f"{type(value).__name__}#{pk}{suffix}"
-    if isinstance(value, str):
-        return f"<text, {len(value)} chars>"
-    if value is None or isinstance(value, (bool, int)):
-        return repr(value)
-    return type(value).__name__
-
-
 def logged(func):
     """
     Logs a service call: DEBUG when called, INFO when done, WARNING when
@@ -87,7 +65,7 @@ def logged(func):
     """
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        described = ", ".join(_describe(value) for value in (*args, *kwargs.values()))
+        described = ", ".join(describe(value) for value in (*args, *kwargs.values()))
         logger.debug("%s(%s) called", func.__name__, described)
         try:
             result = func(*args, **kwargs)
@@ -104,7 +82,7 @@ def logged(func):
         except Exception:
             logger.exception("%s(%s) failed", func.__name__, described)
             raise
-        logger.info("%s(%s) done: %s", func.__name__, described, _describe(result))
+        logger.info("%s(%s) done: %s", func.__name__, described, describe(result))
         return result
 
     return wrapper
@@ -813,8 +791,8 @@ def _log_event(entry, action, user, notes=""):
     """
     role = ActorRole.MANAGER if _is_manager(user, entry.booking) else ActorRole.TUTOR
     logger.info(
-        "ActivityUserLogBook#%s: %s by User#%s (%s)",
-        entry.pk, LogBookAction(action).name.lower(), user.pk, ActorRole(role).name.lower(),
+        "%s: %s by %s (%s)",
+        describe(entry), LogBookAction(action).name.lower(), describe_user(user), ActorRole(role).name.lower(),
     )
     return ActivityUserLogBookHistory.objects.create(
         entry=entry, action=action, actor_role=role, log=entry.log, notes=notes, created_by=user, updated_by=user

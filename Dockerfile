@@ -3,9 +3,9 @@
 # Two stages: the builder compiles mysqlclient and uWSGI and the translations,
 # the final image keeps only the runtime libraries.
 #
-# SAML2 login (djangosaml2) is always installed and turns on at start-up when
-# the mounted saml/settings.py exists (see app/saml_config.py): one image for
-# every environment, no git clone at build time.
+# SAML2 login (djangosaml2) is always installed and turned on with
+# SAML_ENABLED=1, configured by the mounted saml/settings.py (see
+# app/saml_config.py): one image for every environment, no git clone at build.
 
 ARG PYTHON_VERSION=3.13
 

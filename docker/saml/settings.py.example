@@ -2,7 +2,8 @@
 SAML2 Service Provider settings (djangosaml2 / pysaml2) of Gestione Tirocini.
 
 Copy to saml/settings.py in the project root (mounted in the web container
-at /app/saml/) and adapt it. While this file exists the SAML login is on;
+at /app/saml/) and adapt it, then turn the SAML login on with SAML_ENABLED=1
+(and LOCAL_LOGIN_ENABLED=0 for SAML only) in the environment;
 with Docker uWSGI reloads by itself when this file is saved.
 
 Layout of the saml/ folder:

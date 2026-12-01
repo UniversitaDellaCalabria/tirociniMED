@@ -355,7 +355,15 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ## 11. Login SAML2 (facoltativo)
 
-Il servizio può fare da **Service Provider SAML2** verso l'IdP di Ateneo (SPID, CIE, credenziali istituzionali) con [djangosaml2](https://djangosaml2.readthedocs.io/). È già installato nell'immagine e si **attiva da solo** quando esiste `saml/settings.py` nella cartella del progetto, montata nel container `web` in sola lettura (`/app/saml`). Senza quel file resta il login locale.
+Il servizio può fare da **Service Provider SAML2** verso l'IdP di Ateneo (SPID, CIE, credenziali istituzionali) con [djangosaml2](https://djangosaml2.readthedocs.io/). È già installato nell'immagine; si attiva con **`SAML_ENABLED=1`** nel `.env` e si configura con `saml/settings.py` nella cartella del progetto, montata nel container `web` in sola lettura (`/app/saml`).
+
+| `.env` | Effetto |
+|---|---|
+| `SAML_ENABLED=0`, `LOCAL_LOGIN_ENABLED=1` | solo login con password (default) |
+| `SAML_ENABLED=1`, `LOCAL_LOGIN_ENABLED=1` | login SAML come pagina di login del sito; la password resta valida, anche su `/admin/login/` |
+| `SAML_ENABLED=1`, `LOCAL_LOGIN_ENABLED=0` | solo SAML: `/login/` e `/admin/login/` rimandano al login SAML, le sessioni aperte con password non valgono più |
+
+Con `SAML_ENABLED=1` senza `saml/settings.py`, o con entrambi i login spenti, il container `web` non parte e il log spiega perché.
 
 ### 11.1 Configurazione
 
@@ -394,12 +402,14 @@ I file restano del tuo utente: li gestisci e modifichi normalmente, il container
 
 ### 11.3 Attivazione e modifiche
 
+Nel `.env` imposta `SAML_ENABLED=1` (e, se vuoi solo SAML, `LOCAL_LOGIN_ENABLED=0`), poi:
+
 ```bash
-docker compose up -d        # la prima volta, per montare la cartella
+docker compose up -d        # ricrea web con le nuove variabili
 ```
 
 - Metadata del Service Provider da registrare presso l'IdP: `https://tirocini.example.it/saml2/metadata/`.
 - Login: `/saml2/login/`; diventa la pagina di login del sito (`LOGIN_URL`).
 - **Modifiche a caldo**: salvando `saml/settings.py`, uWSGI ricarica i worker da solo (`touch-reload`). Se cambi solo certificati o metadata locali, ricarica a mano con `touch saml/settings.py`.
-- Il login locale con password resta attivo, anche su `/admin/login/`: serve agli utenti con una password impostata (es. l'amministratore creato all'avvio) se l'IdP non risponde.
-- Per disattivare SAML: rinomina o elimina `saml/settings.py` e riavvia `web` (`docker compose restart web`).
+- Con `LOCAL_LOGIN_ENABLED=1` il login con password resta un accesso di emergenza (es. l'amministratore creato all'avvio) se l'IdP non risponde. Con `LOCAL_LOGIN_ENABLED=0` gli amministratori entrano anche in `/admin/` con SAML: il loro utente deve esistere con `is_staff` e username = codice fiscale.
+- Per cambiare modalità: modifica `SAML_ENABLED` / `LOCAL_LOGIN_ENABLED` nel `.env` e `docker compose up -d` (le variabili d'ambiente, a differenza di `saml/settings.py`, si leggono solo alla creazione del container).

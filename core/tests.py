@@ -218,7 +218,7 @@ class ErrorEmailTests(TestCase):
 
 
 class SamlConfigTests(SimpleTestCase):
-    """app.saml_config: SAML is turned on by the mounted settings file."""
+    """app.saml_config: SAML_ENABLED and LOCAL_LOGIN_ENABLED."""
 
     def write_settings(self, text):
         import tempfile
@@ -229,25 +229,59 @@ class SamlConfigTests(SimpleTestCase):
         path.write_text(text)
         return path
 
+    def namespace(self):
+        return {"INSTALLED_APPS": ["booking"], "MIDDLEWARE": ["m"], "LOGIN_URL": "login"}
+
     def test_only_uppercase_names_are_loaded(self):
         from app.saml_config import load_saml_settings
 
         path = self.write_settings("import os\nhelper = 1\nSAML_CONFIG = {'entityid': 'x'}\n")
         self.assertEqual(load_saml_settings(path), {"SAML_CONFIG": {"entityid": "x"}})
 
-    def test_enable_saml(self):
-        from app.saml_config import enable_saml
+    def test_local_login_only(self):
+        from pathlib import Path
+
+        from app.saml_config import LOCAL_BACKEND, configure_login
+
+        namespace = self.namespace()
+        configure_login(namespace, saml_enabled=False, local_login_enabled=True, saml_file=Path("/missing"))
+        self.assertEqual(namespace["AUTHENTICATION_BACKENDS"], [LOCAL_BACKEND])
+        self.assertEqual(namespace["INSTALLED_APPS"], ["booking"])
+        self.assertEqual(namespace["LOGIN_URL"], "login")
+        self.assertFalse(namespace["SAML_ENABLED"])
+
+    def test_saml_and_local_login(self):
+        from app.saml_config import LOCAL_BACKEND, SAML_BACKEND, configure_login
 
         path = self.write_settings("SAML_CREATE_UNKNOWN_USER = False\n")
-        namespace = {"INSTALLED_APPS": ["booking"], "MIDDLEWARE": ["m"], "LOGIN_URL": "login"}
-        enable_saml(namespace, path)
+        namespace = self.namespace()
+        configure_login(namespace, saml_enabled=True, local_login_enabled=True, saml_file=path)
         self.assertTrue(namespace["SAML_ENABLED"])
         self.assertIs(namespace["SAML_CREATE_UNKNOWN_USER"], False)
         self.assertEqual(namespace["INSTALLED_APPS"], ["booking", "djangosaml2"])
         self.assertEqual(namespace["MIDDLEWARE"][-1], "djangosaml2.middleware.SamlSessionMiddleware")
         self.assertEqual(namespace["LOGIN_URL"], "saml2_login")
-        # The local login stays (it also serves /admin/login/).
-        self.assertIn("django.contrib.auth.backends.ModelBackend", namespace["AUTHENTICATION_BACKENDS"])
+        self.assertEqual(namespace["AUTHENTICATION_BACKENDS"], [LOCAL_BACKEND, SAML_BACKEND])
+
+    def test_saml_only(self):
+        from app.saml_config import SAML_BACKEND, configure_login
+
+        namespace = self.namespace()
+        configure_login(namespace, saml_enabled=True, local_login_enabled=False, saml_file=self.write_settings(""))
+        self.assertEqual(namespace["AUTHENTICATION_BACKENDS"], [SAML_BACKEND])
+        self.assertFalse(namespace["LOCAL_LOGIN_ENABLED"])
+
+    def test_invalid_combinations(self):
+        from pathlib import Path
+
+        from django.core.exceptions import ImproperlyConfigured
+
+        from app.saml_config import configure_login
+
+        with self.assertRaisesMessage(ImproperlyConfigured, "nobody could log in"):
+            configure_login(self.namespace(), saml_enabled=False, local_login_enabled=False, saml_file=Path("/x"))
+        with self.assertRaisesMessage(ImproperlyConfigured, "does not exist"):
+            configure_login(self.namespace(), saml_enabled=True, local_login_enabled=True, saml_file=Path("/missing"))
 
     def test_example_file_is_valid(self):
         """The example in docker/saml/ loads (needs the saml extra installed)."""
@@ -259,7 +293,35 @@ class SamlConfigTests(SimpleTestCase):
         self.assertIn("SAML_CONFIG", values)
         self.assertEqual(values["SAML_DJANGO_USER_MAIN_ATTRIBUTE"], "username")
 
-    def test_disabled_in_tests(self):
+    def test_tests_use_the_local_login(self):
         from django.conf import settings
 
         self.assertFalse(settings.SAML_ENABLED)
+        self.assertTrue(settings.LOCAL_LOGIN_ENABLED)
+
+
+class SamlOnlyUrlsTests(SimpleTestCase):
+    """With LOCAL_LOGIN_ENABLED off the site and admin login pages go to SAML."""
+
+    def setUp(self):
+        import importlib
+
+        from django.urls import clear_url_caches
+
+        import app.urls
+
+        def reload_urls():
+            clear_url_caches()
+            importlib.reload(app.urls)
+
+        overrides = override_settings(SAML_ENABLED=True, LOCAL_LOGIN_ENABLED=False)
+        overrides.enable()
+        self.addCleanup(reload_urls)
+        self.addCleanup(overrides.disable)
+        reload_urls()
+
+    def test_login_pages_redirect_to_saml(self):
+        response = self.client.get("/login/?next=/tutor/")
+        self.assertRedirects(response, "/saml2/login/?next=/tutor/", fetch_redirect_response=False)
+        response = self.client.get("/admin/login/?next=/admin/")
+        self.assertRedirects(response, "/saml2/login/?next=/admin/", fetch_redirect_response=False)

@@ -380,12 +380,15 @@ else:
         },
     }
 
-# SAML2 login (djangosaml2): enabled when the SAML settings file exists
-# (saml/settings.py, or SAML_SETTINGS_FILE), see app.saml_config and the
-# example docker/saml/settings.py.example. Never in the tests.
-from app.saml_config import enable_saml  # noqa: E402
+# Login: SAML2 (djangosaml2) and/or local login with password, see
+# app.saml_config. SAML is configured by the SAML settings file (example:
+# docker/saml/settings.py.example). The tests always use the local login.
+from app.saml_config import configure_login  # noqa: E402
 
 SAML_SETTINGS_FILE = Path(env("SAML_SETTINGS_FILE", BASE_DIR / "saml" / "settings.py"))
-SAML_ENABLED = False
-if SAML_SETTINGS_FILE.is_file() and not TESTING:
-    enable_saml(globals(), SAML_SETTINGS_FILE)
+configure_login(
+    globals(),
+    saml_enabled=env_bool("SAML_ENABLED", False) and not TESTING,
+    local_login_enabled=env_bool("LOCAL_LOGIN_ENABLED", True) or TESTING,
+    saml_file=SAML_SETTINGS_FILE,
+)

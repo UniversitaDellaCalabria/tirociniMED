@@ -85,8 +85,8 @@ services:
       - static_volume:/app/static
       - ./logs/uwsgi:/var/log/uwsgi
       # SAML2 login: settings, certificates and attribute maps, editable
-      # without a new image (see docker/saml/settings.py.example). SAML is
-      # off while saml/settings.py does not exist.
+      # without a new image (see docker/saml/settings.py.example). Used when
+      # SAML_ENABLED=1 in .env.
       - ./saml:/app/saml:ro
     depends_on:
       db:

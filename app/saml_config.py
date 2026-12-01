@@ -1,14 +1,25 @@
 """
-SAML2 Service Provider configuration (djangosaml2), read from a file outside
-the code: saml/settings.py in the project root, or the path in the
-SAML_SETTINGS_FILE environment variable. With Docker the saml/ folder is
-mounted in the web container, so it can be changed without a new image
-(uWSGI reloads when the file changes, see docker/web/uwsgi.ini).
+Login configuration: local login (username and password) and SAML2 login
+(djangosaml2), each switched on or off with an environment variable:
 
-Example of the file: docker/saml/settings.py.example.
+    SAML_ENABLED=1          SAML2 login, configured by the SAML settings file
+                            (saml/settings.py, or SAML_SETTINGS_FILE). With
+                            Docker the saml/ folder is mounted in the web
+                            container and uWSGI reloads when the file changes.
+    LOCAL_LOGIN_ENABLED=0   no login with password, on the site and on
+                            /admin/login/ (both redirect to the SAML login);
+                            sessions opened with a password stop being valid.
+
+At least one of the two must be on. Example of the SAML settings file:
+docker/saml/settings.py.example.
 """
 
 import runpy
+
+from django.core.exceptions import ImproperlyConfigured
+
+LOCAL_BACKEND = "django.contrib.auth.backends.ModelBackend"
+SAML_BACKEND = "djangosaml2.backends.Saml2Backend"
 
 
 def load_saml_settings(path):
@@ -28,27 +39,45 @@ def load_saml_settings(path):
     return {name: value for name, value in namespace.items() if name.isupper()}
 
 
-def enable_saml(settings, path):
+def configure_login(settings, saml_enabled, local_login_enabled, saml_file):
     """
-    Turns the SAML login on in a settings namespace.
+    Sets the login settings in a settings namespace.
 
-    Adds djangosaml2 (app, session middleware, authentication backend), loads
-    the settings file and makes the SAML login the login page. The local
-    login (ModelBackend) stays enabled: it also serves /admin/login/.
+    With SAML: loads the SAML settings file, adds djangosaml2 (app, session
+    middleware, backend) and makes the SAML login the login page. Without
+    the local login the password backend is removed (Saml2Backend still
+    checks permissions and is_staff, it extends ModelBackend).
 
     Args:
         settings: The globals() dict of the settings module.
-        path: A pathlib.Path of the SAML settings file.
+        saml_enabled: True to enable the SAML2 login.
+        local_login_enabled: True to keep the login with password.
+        saml_file: A pathlib.Path of the SAML settings file.
 
     Returns:
         None.
+
+    Raises:
+        ImproperlyConfigured: If both logins are off, or SAML is on and its
+            settings file does not exist.
     """
-    settings.update(load_saml_settings(path))
-    settings["INSTALLED_APPS"] = [*settings["INSTALLED_APPS"], "djangosaml2"]
-    settings["MIDDLEWARE"] = [*settings["MIDDLEWARE"], "djangosaml2.middleware.SamlSessionMiddleware"]
-    settings["AUTHENTICATION_BACKENDS"] = [
-        "django.contrib.auth.backends.ModelBackend",
-        "djangosaml2.backends.Saml2Backend",
-    ]
-    settings["LOGIN_URL"] = "saml2_login"
-    settings["SAML_ENABLED"] = True
+    if not saml_enabled and not local_login_enabled:
+        raise ImproperlyConfigured(
+            "SAML_ENABLED and LOCAL_LOGIN_ENABLED are both off: nobody could log in."
+        )
+    backends = []
+    if local_login_enabled:
+        backends.append(LOCAL_BACKEND)
+    if saml_enabled:
+        if not saml_file.is_file():
+            raise ImproperlyConfigured(
+                f"SAML_ENABLED is on but the SAML settings file {saml_file} does not exist."
+            )
+        settings.update(load_saml_settings(saml_file))
+        settings["INSTALLED_APPS"] = [*settings["INSTALLED_APPS"], "djangosaml2"]
+        settings["MIDDLEWARE"] = [*settings["MIDDLEWARE"], "djangosaml2.middleware.SamlSessionMiddleware"]
+        backends.append(SAML_BACKEND)
+        settings["LOGIN_URL"] = "saml2_login"
+    settings["AUTHENTICATION_BACKENDS"] = backends
+    settings["SAML_ENABLED"] = saml_enabled
+    settings["LOCAL_LOGIN_ENABLED"] = local_login_enabled

@@ -215,3 +215,51 @@ class ErrorEmailTests(TestCase):
         self.client.raise_request_exception = False
         self.assertEqual(self.client.get("/errore/").status_code, 500)
         self.assertEqual(mail.outbox, [])
+
+
+class SamlConfigTests(SimpleTestCase):
+    """app.saml_config: SAML is turned on by the mounted settings file."""
+
+    def write_settings(self, text):
+        import tempfile
+        from pathlib import Path
+
+        folder = Path(tempfile.mkdtemp())
+        path = folder / "settings.py"
+        path.write_text(text)
+        return path
+
+    def test_only_uppercase_names_are_loaded(self):
+        from app.saml_config import load_saml_settings
+
+        path = self.write_settings("import os\nhelper = 1\nSAML_CONFIG = {'entityid': 'x'}\n")
+        self.assertEqual(load_saml_settings(path), {"SAML_CONFIG": {"entityid": "x"}})
+
+    def test_enable_saml(self):
+        from app.saml_config import enable_saml
+
+        path = self.write_settings("SAML_CREATE_UNKNOWN_USER = False\n")
+        namespace = {"INSTALLED_APPS": ["booking"], "MIDDLEWARE": ["m"], "LOGIN_URL": "login"}
+        enable_saml(namespace, path)
+        self.assertTrue(namespace["SAML_ENABLED"])
+        self.assertIs(namespace["SAML_CREATE_UNKNOWN_USER"], False)
+        self.assertEqual(namespace["INSTALLED_APPS"], ["booking", "djangosaml2"])
+        self.assertEqual(namespace["MIDDLEWARE"][-1], "djangosaml2.middleware.SamlSessionMiddleware")
+        self.assertEqual(namespace["LOGIN_URL"], "saml2_login")
+        # The local login stays (it also serves /admin/login/).
+        self.assertIn("django.contrib.auth.backends.ModelBackend", namespace["AUTHENTICATION_BACKENDS"])
+
+    def test_example_file_is_valid(self):
+        """The example in docker/saml/ loads (needs the saml extra installed)."""
+        from django.conf import settings
+
+        from app.saml_config import load_saml_settings
+
+        values = load_saml_settings(settings.BASE_DIR / "docker" / "saml" / "settings.py.example")
+        self.assertIn("SAML_CONFIG", values)
+        self.assertEqual(values["SAML_DJANGO_USER_MAIN_ATTRIBUTE"], "username")
+
+    def test_disabled_in_tests(self):
+        from django.conf import settings
+
+        self.assertFalse(settings.SAML_ENABLED)

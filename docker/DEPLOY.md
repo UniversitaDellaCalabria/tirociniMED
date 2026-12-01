@@ -17,6 +17,7 @@ Guida per mettere in produzione **Gestione Tirocini** su un server Linux (Ubuntu
 8. [Backup e ripristino del database](#8-backup-e-ripristino-del-database)
 9. [Dietro un reverse proxy (modalità proxy)](#9-dietro-un-reverse-proxy-modalità-proxy)
 10. [Problemi frequenti](#10-problemi-frequenti)
+11. [Login SAML2 (facoltativo)](#11-login-saml2-facoltativo)
 
 ---
 
@@ -259,14 +260,86 @@ gunzip -c backup/gestionetirocini-AAAA-MM-GG.sql.gz \
 
 ## 9. Dietro un reverse proxy (modalità proxy)
 
-Se HTTPS è gestito da un reverse proxy a monte (es. il proxy di Ateneo):
+In modalità `proxy` l'nginx del container non gestisce HTTPS: riceve le richieste in HTTP da un reverse proxy a monte, che termina HTTPS e ha i certificati. Due casi tipici:
 
-1. nel `.env` imposta `NGINX_MODE=proxy` e `NGINX_TRUSTED_PROXY` con l'indirizzo o la rete del proxy;
-2. pubblica solo la porta HTTP, ad esempio `NGINX_HOST_HTTP_PORT=8080`, e configura il proxy perché inoltri a quella porta passando `Host`, `X-Forwarded-For` e `X-Forwarded-Proto: https`;
-3. salta il punto 4: certificati e certbot non servono su questo server.
+- **nginx sull'host** (lo stesso server dei container): il caso più comune quando il server ospita più servizi;
+- **proxy esterno** (es. il proxy di Ateneo): uguale, ma il proxy è su un'altra macchina.
+
+### 9.1 Configurazione dello stack
+
+Nel `.env`:
+
+```
+NGINX_MODE=proxy
+# Solo su localhost: raggiungibile dall'nginx dell'host, non da fuori.
+NGINX_HOST_HTTP_PORT=127.0.0.1:8080
+# La porta 443 del container non è usata in modalità proxy, ma il compose la
+# pubblica comunque: spostala su una porta libera per non occupare la 443
+# dell'nginx dell'host.
+NGINX_HOST_HTTPS_PORT=127.0.0.1:8443
+# Da dove arrivano le richieste del proxy, viste dal container. Con nginx
+# sull'host arrivano dal gateway della rete Docker: va bene il default
+# 172.16.0.0/12 (se Docker usa reti 192.168.x, indica quella).
+NGINX_TRUSTED_PROXY=172.16.0.0/12
+```
+
+Con un **proxy esterno** pubblica invece la porta sull'interfaccia raggiungibile dal proxy (es. `NGINX_HOST_HTTP_PORT=8080`), metti in `NGINX_TRUSTED_PROXY` l'indirizzo del proxy e limita la porta 8080 al solo proxy con il firewall.
+
+Salta il punto 4 (certificati nel container) e avvia con `docker compose up -d`.
+
+### 9.2 nginx sull'host
+
+Certificati sull'host, con il plugin nginx di certbot (rinnovo e reload automatici):
+
+```bash
+sudo apt install -y nginx python3-certbot-nginx
+```
+
+`/etc/nginx/sites-available/gestionetirocini`:
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name tirocini.example.it;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name tirocini.example.it;
+
+    # Scritti da certbot (vedi sotto).
+    ssl_certificate     /etc/letsencrypt/live/tirocini.example.it/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/tirocini.example.it/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    # L'importazione delle iscrizioni accetta file fino a 2 MB.
+    client_max_body_size 5m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/gestionetirocini /etc/nginx/sites-enabled/
+sudo certbot --nginx -d tirocini.example.it     # primo certificato; i rinnovi sono automatici
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+> Se certbot non trova ancora i file del certificato, commenta temporaneamente il blocco `443`, lancia certbot (che lo configura da sé) e riattivalo.
 
 > [!IMPORTANT]
-> Il proxy deve inviare `X-Forwarded-Proto: https`: Django lo usa per sapere che la richiesta è sicura (cookie, CSRF, link assoluti).
+> Il proxy deve inviare `Host` e `X-Forwarded-Proto: https`: Django li usa per riconoscere il dominio (`DJANGO_ALLOWED_HOSTS`) e per sapere che la richiesta è sicura (cookie, CSRF, link assoluti). Gli URL SAML (`/saml2/...`) passano dallo stesso `location /`, senza configurazioni aggiuntive.
 
 ## 10. Problemi frequenti
 
@@ -280,6 +353,53 @@ Se HTTPS è gestito da un reverse proxy a monte (es. il proxy di Ateneo):
 | email non ricevute | `EMAIL_HOST` vuoto o SMTP non raggiungibile | con `EMAIL_HOST` vuoto le email sono solo in `logs/uwsgi/uwsgi.log` |
 | porta 3306 già in uso | un altro stack MariaDB sullo stesso server | cambia `DB_HOST_PORT` nel `.env` |
 
-## 🔐 SAML (da completare)
+## 11. Login SAML2 (facoltativo)
 
-Il login SAML di Ateneo non è ancora configurato nel progetto. Quando verrà aggiunto, questa sezione descriverà la generazione del certificato per firmare le richieste e il volume da montare nel container `web`.
+Il servizio può fare da **Service Provider SAML2** verso l'IdP di Ateneo (SPID, CIE, credenziali istituzionali) con [djangosaml2](https://djangosaml2.readthedocs.io/). È già installato nell'immagine e si **attiva da solo** quando esiste `saml/settings.py` nella cartella del progetto, montata nel container `web` in sola lettura (`/app/saml`). Senza quel file resta il login locale.
+
+### 11.1 Configurazione
+
+```bash
+cd /opt/gestionetirocini
+mkdir -p saml/certificates
+cp docker/saml/settings.py.example saml/settings.py
+nano saml/settings.py
+```
+
+Da adattare: `metadata` (URL o file dei metadata dell'IdP), `contact_person`, gli attributi richiesti e `SAML_ATTRIBUTE_MAPPING`, `SAML_CREATE_UNKNOWN_USER`. Il file spiega ogni voce.
+
+> [!IMPORTANT]
+> In questo progetto **username = codice fiscale** in maiuscolo (gli studenti importati con le iscrizioni hanno già questo username). Scegli l'attributo dell'IdP che porta il codice fiscale; lo SPID lo invia come `TINIT-<CF>` e il prefisso va tolto prima del confronto.
+
+### 11.2 Chiave e certificato del Service Provider
+
+```bash
+openssl req -x509 -nodes -newkey rsa:3072 -days 3650 \
+  -keyout saml/certificates/private.key -out saml/certificates/public.cert \
+  -subj "/CN=tirocini.example.it"
+
+# uWSGI nel container gira come utente "app" (uid/gid 10001), non come te:
+# la chiave deve essere leggibile anche da lui.
+chmod 644 saml/certificates/private.key
+```
+
+I file restano del tuo utente: li gestisci e modifichi normalmente, il container li legge soltanto.
+
+> [!TIP]
+> Se sul server ci sono altri utenti o servizi che non devono leggere la chiave, rendila leggibile solo a te e al container (tramite il gruppo 10001):
+> `sudo chown $USER:10001 saml/certificates/private.key && chmod 640 saml/certificates/private.key`
+
+> [!WARNING]
+> La cartella `saml/` contiene la chiave privata: è esclusa da git e dall'immagine Docker. Includila nei backup del server.
+
+### 11.3 Attivazione e modifiche
+
+```bash
+docker compose up -d        # la prima volta, per montare la cartella
+```
+
+- Metadata del Service Provider da registrare presso l'IdP: `https://tirocini.example.it/saml2/metadata/`.
+- Login: `/saml2/login/`; diventa la pagina di login del sito (`LOGIN_URL`).
+- **Modifiche a caldo**: salvando `saml/settings.py`, uWSGI ricarica i worker da solo (`touch-reload`). Se cambi solo certificati o metadata locali, ricarica a mano con `touch saml/settings.py`.
+- Il login locale con password resta attivo, anche su `/admin/login/`: serve agli utenti con una password impostata (es. l'amministratore creato all'avvio) se l'IdP non risponde.
+- Per disattivare SAML: rinomina o elimina `saml/settings.py` e riavvia `web` (`docker compose restart web`).

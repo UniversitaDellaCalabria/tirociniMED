@@ -1,0 +1,140 @@
+"""
+SAML2 Service Provider settings (djangosaml2 / pysaml2) of Gestione Tirocini.
+
+Copy to saml/settings.py in the project root (mounted in the web container
+at /app/saml/) and adapt it. While this file exists the SAML login is on;
+with Docker uWSGI reloads by itself when this file is saved.
+
+Layout of the saml/ folder:
+    saml/settings.py              this file
+    saml/certificates/private.key SP private key (never in git or in the image)
+    saml/certificates/public.cert SP certificate
+    saml/attribute-maps/          optional, custom attribute maps
+    saml/idp_metadata.xml         optional, local copy of the IdP metadata
+
+Generate key and certificate (valid 10 years):
+    openssl req -x509 -nodes -newkey rsa:3072 -days 3650 \
+        -keyout saml/certificates/private.key -out saml/certificates/public.cert \
+        -subj "/CN=tirocini.example.it"
+
+Documentation: https://djangosaml2.readthedocs.io/ and
+https://pysaml2.readthedocs.io/
+"""
+
+import os
+from pathlib import Path
+
+import saml2
+from saml2.saml import NAMEID_FORMAT_TRANSIENT
+from saml2.sigver import get_xmlsec_binary
+
+# Folder of this file (/app/saml in the container).
+SAML_DIR = Path(__file__).resolve().parent
+CERTIFICATES_DIR = SAML_DIR / "certificates"
+
+# Public address of the service (same as SITE_URL) and of the SAML endpoints.
+SITE_URL = os.environ.get("SITE_URL", "https://tirocini.example.it").rstrip("/")
+BASE_URL = f"{SITE_URL}/saml2"
+
+SAML_CONFIG = {
+    "debug": False,
+    "xmlsec_binary": get_xmlsec_binary(["/usr/bin/xmlsec1", "/opt/local/bin"]),
+    "entityid": f"{BASE_URL}/metadata/",
+    # Custom attribute maps: uncomment if saml/attribute-maps/ exists,
+    # otherwise the maps shipped with pysaml2 are used.
+    # "attribute_map_dir": str(SAML_DIR / "attribute-maps"),
+    "service": {
+        "sp": {
+            "name": f"{BASE_URL}/metadata/",
+            "name_id_format": [NAMEID_FORMAT_TRANSIENT],
+            "name_id_format_allow_create": False,
+            "endpoints": {
+                "assertion_consumer_service": [
+                    (f"{BASE_URL}/acs/", saml2.BINDING_HTTP_POST),
+                ],
+                "single_logout_service": [
+                    (f"{BASE_URL}/ls/", saml2.BINDING_HTTP_REDIRECT),
+                    (f"{BASE_URL}/ls/post/", saml2.BINDING_HTTP_POST),
+                ],
+            },
+            # Attributes requested to the IdP.
+            "optional_attributes": [
+                # SPID
+                "fiscalNumber", "name", "familyName", "email",
+                # R&S / eduGAIN
+                "eduPersonPrincipalName", "schacPersonalUniqueID",
+                "givenName", "sn", "mail",
+            ],
+            "allow_unknown_attributes": True,
+            "force_authn": False,
+            "authn_requests_signed": True,
+            "logout_requests_signed": True,
+            "want_response_signed": True,
+            "want_assertions_signed": True,
+            "allow_unsolicited": True,
+            "signing_algorithm": saml2.xmldsig.SIG_RSA_SHA256,
+            "digest_algorithm": saml2.xmldsig.DIGEST_SHA256,
+            "only_use_keys_in_metadata": True,
+        },
+    },
+    # Metadata of the IdP: remote (downloaded on demand) or a local file.
+    "metadata": {
+        "remote": [
+            {"url": "https://idp.example.it/idp/shibboleth"},
+        ],
+        # "local": [str(SAML_DIR / "idp_metadata.xml")],
+    },
+    # Signing and encryption.
+    "key_file": str(CERTIFICATES_DIR / "private.key"),
+    "cert_file": str(CERTIFICATES_DIR / "public.cert"),
+    "encryption_keypairs": [
+        {
+            "key_file": str(CERTIFICATES_DIR / "private.key"),
+            "cert_file": str(CERTIFICATES_DIR / "public.cert"),
+        },
+    ],
+    # Published in the SP metadata.
+    "contact_person": [
+        {
+            "given_name": "Nome",
+            "sur_name": "Cognome",
+            "company": "Università della Calabria",
+            "email_address": "referente@example.it",
+            "contact_type": "technical",
+        },
+    ],
+    "organization": {
+        "name": [("Università della Calabria", "it"), ("University of Calabria", "en")],
+        "display_name": [("Unical", "it"), ("Unical", "en")],
+        "url": [("https://www.unical.it", "it"), ("https://www.unical.it", "en")],
+    },
+    "valid_for": 365 * 24,
+}
+
+# The project sets no Content-Security-Policy, so djangosaml2 has none to
+# update: "" silences its start-up warning. Set a handler if a CSP is added.
+SAML_CSP_HANDLER = ""
+
+# --- User matching ------------------------------------------------------------
+# In this project username = codice fiscale (uppercase): the users imported
+# with the enrollments already have it. Choose the attribute that carries the
+# codice fiscale for your IdP; SPID sends it as "TINIT-<CF>" (the prefix must
+# be removed, e.g. with a custom backend, before matching the username).
+SAML_USE_NAME_ID_AS_USERNAME = False
+SAML_DJANGO_USER_MAIN_ATTRIBUTE = "username"
+SAML_DJANGO_USER_MAIN_ATTRIBUTE_LOOKUP = "__iexact"
+
+# Create the users that do not exist yet (True) or refuse them (False).
+SAML_CREATE_UNKNOWN_USER = False
+
+# SAML attribute -> User fields.
+SAML_ATTRIBUTE_MAPPING = {
+    "fiscalNumber": ("username", "taxpayer_id"),
+    "schacPersonalUniqueID": ("username", "taxpayer_id"),
+    "name": ("first_name",),
+    "givenName": ("first_name",),
+    "familyName": ("last_name",),
+    "sn": ("last_name",),
+    "email": ("email",),
+    "mail": ("email",),
+}

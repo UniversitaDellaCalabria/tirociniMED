@@ -1,4 +1,5 @@
 """URL configuration of the project."""
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
@@ -14,3 +15,7 @@ urlpatterns = [
     path("responsabile/", include("booking.manager_urls")),
     path("admin/", admin.site.urls),
 ]
+
+# SAML2 login, metadata and logout (see app.saml_config).
+if settings.SAML_ENABLED:
+    urlpatterns.append(path("saml2/", include("djangosaml2.urls")))

@@ -135,3 +135,6 @@ logs/
 # Docker
 staticfiles/
 certbot/
+
+# SAML2 settings and private key (example in docker/saml/)
+/saml/

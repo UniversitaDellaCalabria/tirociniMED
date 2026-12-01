@@ -75,6 +75,8 @@ services:
       # The application never needs the root password of the database.
       MARIADB_ROOT_PASSWORD: ""
       DJANGO_STATIC_ROOT: /app/static
+      # The mounted ./saml folder, whatever .env says for running without Docker.
+      SAML_SETTINGS_FILE: /app/saml/settings.py
       # Django logs go to the console, collected by uWSGI in ./logs/uwsgi.
       DJANGO_LOG_TO_FILE: "0"
       # nginx always sets X-Forwarded-Proto (docker/nginx/*.conf.template).
@@ -82,6 +84,10 @@ services:
     volumes:
       - static_volume:/app/static
       - ./logs/uwsgi:/var/log/uwsgi
+      # SAML2 login: settings, certificates and attribute maps, editable
+      # without a new image (see docker/saml/settings.py.example). SAML is
+      # off while saml/settings.py does not exist.
+      - ./saml:/app/saml:ro
     depends_on:
       db:
         condition: service_healthy

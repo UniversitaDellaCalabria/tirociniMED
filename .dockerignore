@@ -21,3 +21,4 @@ docker/nginx
 docker/logrotate
 Dockerfile
 locale/**/*.mo
+saml

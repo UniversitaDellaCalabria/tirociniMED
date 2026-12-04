@@ -134,6 +134,11 @@ class ActivityAvailability(ActivableModel, TimeStampedModel, UserStampedModel):
     date_start = models.DateTimeField(_("start"))
     date_end = models.DateTimeField(_("end"))
     max_users = models.PositiveIntegerField(_("maximum users"), default=5)
+    description = models.TextField(
+        _("description"),
+        blank=True,
+        help_text=_("Optional: the nature of the slot (e.g. seminar), shown wherever the slot appears and in the emails."),
+    )
 
     class Meta:
         verbose_name = _("activity availability")

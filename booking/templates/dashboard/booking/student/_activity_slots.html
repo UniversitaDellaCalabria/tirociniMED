@@ -13,6 +13,7 @@
     <div>
       <time class="fw-semibold" datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>,
       {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
+      {% include "booking/shared/_slot_description.html" with slot=availability %}
       <span class="d-block">{{ availability.activity_department.department.name }}
         <span class="small text-muted">· {{ availability.activity_department.department.site }}</span>
       </span>

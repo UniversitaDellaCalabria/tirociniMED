@@ -26,9 +26,6 @@
               {% else %}<span class="badge bg-secondary">{% translate "Not started" %}</span>{% endif %}
             </span>
           </div>
-          {% if activity.description %}
-          <p class="mb-2">{{ activity.description|linebreaksbr }}</p>
-          {% endif %}
 
           <p class="mb-1" id="activity-{{ activity.pk }}-attendances">
             {% blocktranslate with done=item.certified_entries required=activity.min_entries %}{{ done }} of {{ required }} certified attendances{% endblocktranslate %}

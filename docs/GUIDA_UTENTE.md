@@ -37,10 +37,10 @@ Guida per chi usa il sistema di gestione dei **tirocini formativi** dell'Univers
      └─ 🚪 Reparto (es. Cardiologia)
 
 🎓 Tirocinio (coorte, anno, semestre, periodo, CFU minimi)
- └─ 📋 Attività (settore, CFU, presenze minime, descrizione facoltativa)
+ └─ 📋 Attività (settore, CFU, presenze minime)
      └─ 🚪 Reparto dell'attività (reparto + responsabile)
          ├─ 🧑‍⚕️ Tutor
-         └─ 🗓️ Turni (data, orario, posti)
+         └─ 🗓️ Turni (data, orario, posti, descrizione facoltativa)
 ```
 
 - Un'**attività** può svolgersi in più reparti, ognuno con il proprio responsabile e i propri tutor.
@@ -59,7 +59,7 @@ Dopo l'accesso arrivi al tirocinio **in corso**. Tutti i tuoi tirocini sono in *
 | Sezione | Cosa trovi |
 |---|---|
 | 📊 **Riepilogo** | stato del tirocinio, requisiti raggiunti o no, CFU ottenuti, periodo, termine di annullamento |
-| 📋 **Attività del tirocinio** | una scheda per attività: descrizione (se presente), presenze certificate, reparto e responsabile, **turni disponibili** e **diario** di quell'attività (sezioni chiuse: si aprono con un clic) |
+| 📋 **Attività del tirocinio** | una scheda per attività: presenze certificate, reparto e responsabile, **turni disponibili** e **diario** di quell'attività (sezioni chiuse: si aprono con un clic) |
 | 🗓️ **Le mie prenotazioni** | le prossime prenotazioni e lo storico |
 
 ### 🗓️ Prenotare un turno
@@ -218,7 +218,7 @@ In **Strutture → Enti** configuri tutto da un'unica pagina: l'ente, le sue **s
 
 In **Tirocini → Tirocini** crei il tirocinio (nome, coorte, anno, semestre, date, CFU minimi, ore per l'annullamento) e, nella stessa pagina:
 
-- le **attività** (settore, CFU, presenze minime e, se serve, una **descrizione** della natura dell'attività, ad es. seminario, mostrata a studenti, tutor e responsabili ovunque compaia l'attività e nelle email);
+- le **attività** (settore, CFU, presenze minime);
 - dentro ogni attività, i **reparti** in cui si svolge, con il **responsabile**.
 
 > [!IMPORTANT]
@@ -228,10 +228,12 @@ In **Tirocini → Tirocini** crei il tirocinio (nome, coorte, anno, semestre, da
 
 Aprendo un **reparto dell'attività** (dal tirocinio, oppure da *Tirocini → Reparti delle attività*) gestisci i **tutor**, i **turni futuri** e il generatore di turni ricorrenti.
 
+Ogni turno può avere una **descrizione** facoltativa con la natura del turno (ad es. *seminario*): la vedono studenti, tutor e responsabili ovunque compaia il turno, e compare nelle email.
+
 #### 🔁 Turni ricorrenti
 
 1. Nella pagina del reparto dell'attività premi **Genera turni ricorrenti** nella barra in alto.
-2. Indica **Dal / Al** (già proposti con le date del tirocinio), **Giorni della settimana**, **Ora di inizio / fine** e **Posti per turno**.
+2. Indica **Dal / Al** (già proposti con le date del tirocinio), **Giorni della settimana**, **Ora di inizio / fine**, **Posti per turno** e, se serve, una **Descrizione** uguale per tutti i turni generati.
 3. Premi **Genera turni**.
 
 > [!WARNING]

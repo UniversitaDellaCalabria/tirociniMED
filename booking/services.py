@@ -635,7 +635,9 @@ MAX_GENERATED_SLOTS = 500
 
 @logged
 @transaction.atomic
-def generate_availabilities(activity_department, user, date_from, date_to, weekdays, time_start, time_end, max_users):
+def generate_availabilities(
+    activity_department, user, date_from, date_to, weekdays, time_start, time_end, max_users, description=""
+):
     """
     Creates recurring slots of an activity department: one slot for each
     chosen weekday between date_from and date_to, from time_start to time_end.
@@ -654,6 +656,7 @@ def generate_availabilities(activity_department, user, date_from, date_to, weekd
         time_start: Start time of each slot (time).
         time_end: End time of each slot (time), after time_start.
         max_users: Seats of each slot.
+        description: Optional description of each slot (e.g. seminar).
 
     Returns:
         A tuple (created slots, number of skipped duplicates).
@@ -712,6 +715,7 @@ def generate_availabilities(activity_department, user, date_from, date_to, weekd
             date_start=start,
             date_end=timezone.make_aware(datetime.datetime.combine(day, time_end)),
             max_users=max_users,
+            description=description.strip(),
             created_by=user,
             updated_by=user,
         )

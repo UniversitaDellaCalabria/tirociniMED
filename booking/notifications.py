@@ -54,15 +54,15 @@ def _one_line(text):
 
 
 def _slot_details(availability):
-    """Label/value pairs describing a slot (the activity description only if set)."""
+    """Label/value pairs describing a slot (its description only if set)."""
     activity_department = availability.activity_department
     activity = activity_department.activity
     details = [
         (_("Apprenticeship"), activity.apprenticeship.name),
         (_("Activity"), str(activity.sector)),
     ]
-    if activity.description:
-        details.append((_("Description"), _one_line(activity.description)))
+    if availability.description:
+        details.append((_("Description"), _one_line(availability.description)))
     return details + [
         (_("Department"), f"{activity_department.department.name} · {activity_department.department.site}"),
         (_("Manager"), str(activity_department.manager)),
@@ -413,10 +413,9 @@ def roster_summary(user, schedule, start, end, slots):
     paragraphs = []
     for availability, students in slots:
         activity_department = availability.activity_department
-        activity = activity_department.activity
-        label = str(activity.sector)
-        if activity.description:
-            label = f"{label} ({_one_line(activity.description)})"
+        label = str(activity_department.activity.sector)
+        if availability.description:
+            label = f"{label} ({_one_line(availability.description)})"
         paragraphs.append(
             _("%(when)s · %(department)s, %(activity)s: %(students)s") % {
                 "when": _when(availability),

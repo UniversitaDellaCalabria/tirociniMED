@@ -20,6 +20,7 @@
         {% include "unfold/helpers/field.html" with field=form.time_end %}
         {% include "unfold/helpers/field.html" with field=form.max_users %}
       </div>
+      {% include "unfold/helpers/field.html" with field=form.description %}
       <p class="mb-4 text-subtle">{% translate "Slots that already exist with the same start are skipped. If a slot is not valid, no slot is created." %}</p>
       <div class="flex flex-row gap-2">
         {% component "unfold/components/button.html" with submit=1 variant="primary" %}{% translate "Generate slots" %}{% endcomponent %}

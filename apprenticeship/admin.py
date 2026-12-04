@@ -11,7 +11,6 @@ from django.urls import reverse
 from django.utils import formats, timezone
 from django.utils.dates import WEEKDAYS
 from django.utils.html import format_html
-from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
@@ -99,10 +98,8 @@ class ApprenticeshipActivityInline(TabularInline):
     model = ApprenticeshipActivity
     formset = ApprenticeshipActivityInlineFormSet
     extra = 0
-    fields = ["sector", "ects", "min_entries", "description", "is_active"]
+    fields = ["sector", "ects", "min_entries", "is_active"]
     autocomplete_fields = ["sector"]
-    # Short description box, so the row stays compact.
-    formfield_overrides = {models.TextField: {"widget": UnfoldAdminTextareaWidget(attrs={"rows": 2})}}
     show_change_link = True
     # Nested inline (Unfold): the departments of each activity, in the apprenticeship page.
     # Tutors and slots are managed in the activity department page.
@@ -202,9 +199,9 @@ class ApprenticeshipActivityForm(forms.ModelForm):
 @admin.register(ApprenticeshipActivity)
 class ApprenticeshipActivityAdmin(UserStampedAdminMixin, ModelAdmin):
     form = ApprenticeshipActivityForm
-    list_display = ["apprenticeship", "sector", "short_description", "ects", "min_entries", "is_active"]
+    list_display = ["apprenticeship", "sector", "ects", "min_entries", "is_active"]
     list_filter = ["is_active", "apprenticeship__cohort", "sector"]
-    search_fields = ["apprenticeship__name", "sector__code", "sector__label", "description"]
+    search_fields = ["apprenticeship__name", "sector__code", "sector__label"]
     list_select_related = ["apprenticeship", "sector"]
     autocomplete_fields = ["sector"]
     inlines = [ActivityDepartmentInline]
@@ -213,11 +210,6 @@ class ApprenticeshipActivityAdmin(UserStampedAdminMixin, ModelAdmin):
     @admin.display(description=_("Go to the apprenticeship"))
     def apprenticeship_link(self, obj):
         return admin_link(obj.apprenticeship if obj else None)
-
-    @admin.display(description=_("description"))
-    def short_description(self, obj):
-        """The description cut to a short line, for the list."""
-        return Truncator(obj.description).chars(60) or "—"
 
     def get_deleted_objects(self, objs, request):
         """
@@ -241,7 +233,9 @@ class AvailabilityInline(TabularInline):
 
     model = ActivityAvailability
     extra = 0
-    fields = ["date_start", "date_end", "max_users", "is_active"]
+    fields = ["date_start", "date_end", "max_users", "description", "is_active"]
+    # Short description box, so the row stays compact.
+    formfield_overrides = {models.TextField: {"widget": UnfoldAdminTextareaWidget(attrs={"rows": 2})}}
     ordering = ["date_start"]
     show_change_link = True
     verbose_name_plural = _("upcoming slots")
@@ -264,6 +258,12 @@ class GenerateSlotsForm(forms.Form):
     time_start = forms.TimeField(label=_("Start time"), widget=UnfoldAdminSingleTimeWidget)
     time_end = forms.TimeField(label=_("End time"), widget=UnfoldAdminSingleTimeWidget)
     max_users = forms.IntegerField(label=_("Seats per slot"), min_value=1, initial=5, widget=UnfoldAdminIntegerFieldWidget)
+    description = forms.CharField(
+        label=_("Description"),
+        required=False,
+        help_text=_("Optional: the nature of the slots (e.g. seminar), the same for all of them."),
+        widget=UnfoldAdminTextareaWidget(attrs={"rows": 2}),
+    )
 
 
 @admin.register(ActivityDepartment)
@@ -327,6 +327,7 @@ class ActivityDepartmentAdmin(UserStampedAdminMixin, ModelAdmin):
                     data["time_start"],
                     data["time_end"],
                     data["max_users"],
+                    description=data["description"],
                 )
             except booking_services.BookingError as error:
                 form.add_error(None, error)

@@ -9,7 +9,7 @@
         <h3 id="slot-{{ slot.pk }}-title" class="card-title h5 mb-1">
           {{ slot.date_start|time:"H:i" }}–{{ slot.date_end|time:"H:i" }} · {{ activity_department.activity.sector }}
         </h3>
-        {% include "booking/shared/_activity_description.html" with activity=activity_department.activity %}
+        {% include "booking/shared/_slot_description.html" with slot=slot %}
         <p class="mb-3">
           {{ activity_department.department.name }}
           <span class="small text-muted">· {{ activity_department.department.site }} · {{ activity_department.activity.apprenticeship.name }}</span>

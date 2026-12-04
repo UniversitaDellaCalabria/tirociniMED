@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, StackedInline, TabularInline
 from unfold.decorators import action
@@ -206,7 +207,7 @@ class EnrollmentAdmin(UserStampedAdminMixin, ModelAdmin):
 
 @admin.register(ActivityAvailability)
 class ActivityAvailabilityAdmin(UserStampedAdminMixin, ModelAdmin):
-    list_display = ["activity_department", "date_start", "date_end", "max_users", "free_seats_display", "is_active"]
+    list_display = ["activity_department", "date_start", "date_end", "short_description", "max_users", "free_seats_display", "is_active"]
     list_filter = [
         ("date_start", LocalDayRangeFilter),
         "is_active",
@@ -219,6 +220,7 @@ class ActivityAvailabilityAdmin(UserStampedAdminMixin, ModelAdmin):
         "activity_department__activity__sector__code",
         "activity_department__activity__sector__label",
         "activity_department__department__name",
+        "description",
     ]
     list_select_related = [
         "activity_department__activity__apprenticeship",
@@ -234,6 +236,11 @@ class ActivityAvailabilityAdmin(UserStampedAdminMixin, ModelAdmin):
     @admin.display(description=_("free seats"))
     def free_seats_display(self, obj):
         return obj.free_seats()
+
+    @admin.display(description=_("description"))
+    def short_description(self, obj):
+        """The description cut to a short line, for the list."""
+        return Truncator(obj.description).chars(60) or "—"
 
 
 class ActivityUserBookingStatusInline(TabularInline):

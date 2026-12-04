@@ -6,7 +6,7 @@
     <span class="d-block small">
       <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j F Y" }}</time>
       · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
-      {% include "booking/shared/_activity_description.html" with activity=availability.activity_department.activity %}
+      {% include "booking/shared/_slot_description.html" with slot=availability %}
     </span>
     {% include "booking/shared/_manager.html" with activity_department=availability.activity_department %}
     <span class="d-block small text-muted">

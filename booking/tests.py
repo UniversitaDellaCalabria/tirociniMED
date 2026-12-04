@@ -1210,6 +1210,14 @@ class GenerateSlotsTests(ServiceTestCase):
             4,
         )
 
+    def test_generated_slots_share_the_description(self):
+        created, _skipped = services.generate_availabilities(
+            self.activity_department, self.staff, self.today, self.today + datetime.timedelta(days=6),
+            range(7), datetime.time(8), datetime.time(14), 4, description="  Seminar  ",
+        )
+        self.assertTrue(created)
+        self.assertEqual({slot.description for slot in created}, {"Seminar"})
+
     def test_creates_one_slot_per_chosen_weekday(self):
         created, skipped = self.generate()
         self.assertEqual((len(created), skipped), (8, 0))  # Mondays and Wednesdays of 4 weeks
@@ -1465,9 +1473,9 @@ class ActivityCardsTests(ServiceTestCase):
         self.assertIn("<details class=\"panel\">", page)
         self.assertNotIn("<details class=\"panel\" open>", page)
 
-    def test_card_shows_the_description(self):
-        self.activity.description = "Seminar on <wound care>\nRoom 3"
-        self.activity.save()
+    def test_bookable_slot_shows_its_description(self):
+        self.availability.description = "Seminar on <wound care>\nRoom 3"
+        self.availability.save()
         page = self.client.get(self.url).content.decode()
         card = page[page.index(f'id="activity-{self.activity.pk}-title"'):]
         self.assertIn("Seminar on &lt;wound care&gt;<br>Room 3", card)
@@ -1898,19 +1906,19 @@ class RosterSummaryTests(ServiceTestCase):
         User.objects.filter(pk=self.other_tutor.pk).update(email="other@example.org")
         self.assertNotIn("other@example.org", [e.to[0] for e in self.run_command()])
 
-    def test_activity_description_in_the_summary(self):
-        self.activity.description = "Seminar\non   wounds"
-        self.activity.save()
+    def test_slot_description_in_the_summary(self):
+        self.slot.description = "Seminar\non   wounds"
+        self.slot.save()
         body = self.run_command()[0].body
         self.assertIn(f"{self.activity.sector} (Seminar on wounds)", body)
 
 
-class ActivityDescriptionTests(ServiceTestCase):
-    """The description of an activity is shown wherever the activity is."""
+class SlotDescriptionTests(ServiceTestCase):
+    """The description of a slot is shown wherever the slot is."""
 
     def setUp(self):
-        self.activity.description = "Seminar on wound care"
-        self.activity.save()
+        self.availability.description = "Seminar on wound care"
+        self.availability.save()
         self.enrollment = self.enroll("student")
         User.objects.filter(pk=self.enrollment.user_id).update(email="s@example.org")
         self.enrollment.user.refresh_from_db()
@@ -1926,13 +1934,23 @@ class ActivityDescriptionTests(ServiceTestCase):
         self.client.force_login(self.tutor_user)
         self.assertContains(self.client.get("/tutor/", {"data": day}), "Seminar on wound care")
         self.client.force_login(self.enrollment.user)
+        # In the booking of the student agenda.
+        self.assertContains(self.client.get(f"/studente/tirocinio/{self.apprenticeship.pk}/"), "Seminar on wound care")
+
+    def test_not_in_the_other_slots(self):
+        other = ActivityAvailability.objects.create(
+            activity_department=self.activity_department,
+            date_start=self.availability.date_start + datetime.timedelta(days=1),
+            date_end=self.availability.date_end + datetime.timedelta(days=1),
+        )
+        self.assertEqual(other.description, "")
+        self.client.force_login(self.enrollment.user)
         page = self.client.get(f"/studente/tirocinio/{self.apprenticeship.pk}/").content.decode()
-        # In the activity card and in the booking of the agenda.
-        self.assertEqual(page.count("Seminar on wound care"), 2)
+        self.assertEqual(page.count("Seminar on wound care"), 1)
 
     def test_without_description_nothing_is_shown(self):
-        self.activity.description = ""
-        self.activity.save()
+        self.availability.description = ""
+        self.availability.save()
         with self.captureOnCommitCallbacks(execute=True):
             self.book(self.enrollment, self.availability)
         self.assertNotIn("Description", mail.outbox[0].body)

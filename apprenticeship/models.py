@@ -123,11 +123,6 @@ class ApprenticeshipActivity(TimeStampedModel, ActivableModel, UserStampedModel)
         default=3,
         help_text=_("Certified attendances needed to complete the activity."),
     )
-    description = models.TextField(
-        _("description"),
-        blank=True,
-        help_text=_("Optional: the nature of the activity (e.g. seminar), shown wherever the activity appears and in the emails."),
-    )
 
     class Meta:
         verbose_name = _("apprenticeship activity")

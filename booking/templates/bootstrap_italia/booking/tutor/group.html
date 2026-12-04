@@ -16,7 +16,7 @@
   <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"l j F Y" }}</time>,
   {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
   · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
-  {% include "booking/shared/_activity_description.html" with activity=availability.activity_department.activity %}
+  {% include "booking/shared/_slot_description.html" with slot=availability %}
   {% include "booking/shared/_manager.html" with activity_department=availability.activity_department %}
 </p>
 

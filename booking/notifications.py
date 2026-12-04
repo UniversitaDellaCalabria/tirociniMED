@@ -48,12 +48,22 @@ def _when(availability):
     return f"{formats.date_format(start, 'SHORT_DATE_FORMAT')}, {start:%H:%M}–{end:%H:%M}"
 
 
+def _one_line(text):
+    """A text on one line: line breaks and repeated spaces become single spaces."""
+    return " ".join(text.split())
+
+
 def _slot_details(availability):
-    """Label/value pairs describing a slot."""
+    """Label/value pairs describing a slot (the activity description only if set)."""
     activity_department = availability.activity_department
-    return [
-        (_("Apprenticeship"), activity_department.activity.apprenticeship.name),
-        (_("Activity"), str(activity_department.activity.sector)),
+    activity = activity_department.activity
+    details = [
+        (_("Apprenticeship"), activity.apprenticeship.name),
+        (_("Activity"), str(activity.sector)),
+    ]
+    if activity.description:
+        details.append((_("Description"), _one_line(activity.description)))
+    return details + [
         (_("Department"), f"{activity_department.department.name} · {activity_department.department.site}"),
         (_("Manager"), str(activity_department.manager)),
         (_("When"), _when(availability)),
@@ -403,11 +413,15 @@ def roster_summary(user, schedule, start, end, slots):
     paragraphs = []
     for availability, students in slots:
         activity_department = availability.activity_department
+        activity = activity_department.activity
+        label = str(activity.sector)
+        if activity.description:
+            label = f"{label} ({_one_line(activity.description)})"
         paragraphs.append(
             _("%(when)s · %(department)s, %(activity)s: %(students)s") % {
                 "when": _when(availability),
                 "department": str(activity_department.department),
-                "activity": activity_department.activity.sector,
+                "activity": label,
                 "students": ", ".join(students),
             }
         )

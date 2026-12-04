@@ -58,7 +58,7 @@
         <tr>
           <td class="text-nowrap"><time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j M Y" }}</time></td>
           <th scope="row">{{ booking.enrollment.user }}</th>
-          <td>{{ availability.activity_department.activity.sector }}<span class="d-block small text-muted">{{ availability.activity_department.activity.apprenticeship.name }}</span></td>
+          <td>{{ availability.activity_department.activity.sector }}{% include "booking/shared/_activity_description.html" with activity=availability.activity_department.activity %}<span class="d-block small text-muted">{{ availability.activity_department.activity.apprenticeship.name }}</span></td>
           <td>{{ availability.activity_department.department }}</td>
           <td><span class="badge {{ entry.badge_class }}">{{ entry.get_status_display }}</span></td>
           <td>{{ entry.created_by|default:"—" }}</td>

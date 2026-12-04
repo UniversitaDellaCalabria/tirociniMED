@@ -37,7 +37,7 @@ Guida per chi usa il sistema di gestione dei **tirocini formativi** dell'Univers
      └─ 🚪 Reparto (es. Cardiologia)
 
 🎓 Tirocinio (coorte, anno, semestre, periodo, CFU minimi)
- └─ 📋 Attività (settore, CFU, presenze minime)
+ └─ 📋 Attività (settore, CFU, presenze minime, descrizione facoltativa)
      └─ 🚪 Reparto dell'attività (reparto + responsabile)
          ├─ 🧑‍⚕️ Tutor
          └─ 🗓️ Turni (data, orario, posti)
@@ -59,12 +59,12 @@ Dopo l'accesso arrivi al tirocinio **in corso**. Tutti i tuoi tirocini sono in *
 | Sezione | Cosa trovi |
 |---|---|
 | 📊 **Riepilogo** | stato del tirocinio, requisiti raggiunti o no, CFU ottenuti, periodo, termine di annullamento |
-| 📋 **Attività del tirocinio** | una scheda per attività: presenze certificate, reparto e responsabile, **turni disponibili** e **diario** di quell'attività |
+| 📋 **Attività del tirocinio** | una scheda per attività: descrizione (se presente), presenze certificate, reparto e responsabile, **turni disponibili** e **diario** di quell'attività (sezioni chiuse: si aprono con un clic) |
 | 🗓️ **Le mie prenotazioni** | le prossime prenotazioni e lo storico |
 
 ### 🗓️ Prenotare un turno
 
-1. Apri la scheda dell'attività e scegli un turno tra quelli disponibili.
+1. Nella scheda dell'attività apri **Turni disponibili** e scegli un turno.
 2. Premi **Prenota**:
    - ✅ se ci sono posti, la prenotazione è **confermata**;
    - ⏳ altrimenti sei **in lista d'attesa** (*Mettiti in lista d'attesa*).
@@ -218,7 +218,7 @@ In **Strutture → Enti** configuri tutto da un'unica pagina: l'ente, le sue **s
 
 In **Tirocini → Tirocini** crei il tirocinio (nome, coorte, anno, semestre, date, CFU minimi, ore per l'annullamento) e, nella stessa pagina:
 
-- le **attività** (settore, CFU, presenze minime);
+- le **attività** (settore, CFU, presenze minime e, se serve, una **descrizione** della natura dell'attività, ad es. seminario, mostrata a studenti, tutor e responsabili ovunque compaia l'attività e nelle email);
 - dentro ogni attività, i **reparti** in cui si svolge, con il **responsabile**.
 
 > [!IMPORTANT]

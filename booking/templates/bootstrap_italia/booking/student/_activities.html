@@ -26,6 +26,9 @@
               {% else %}<span class="badge bg-secondary">{% translate "Not started" %}</span>{% endif %}
             </span>
           </div>
+          {% if activity.description %}
+          <p class="mb-2">{{ activity.description|linebreaksbr }}</p>
+          {% endif %}
 
           <p class="mb-1" id="activity-{{ activity.pk }}-attendances">
             {% blocktranslate with done=item.certified_entries required=activity.min_entries %}{{ done }} of {{ required }} certified attendances{% endblocktranslate %}
@@ -47,7 +50,7 @@
           </p>
 
           {% if not apprenticeship_over %}
-          <details class="panel"{% if item.slots_open %} open{% endif %}>
+          <details class="panel">
             <summary><h4 class="h6 mb-0">{% blocktranslate count counter=item.slots|length %}Available slots ({{ counter }}){% plural %}Available slots ({{ counter }}){% endblocktranslate %}</h4></summary>
             <div class="panel-body">
               {% include "booking/student/_activity_slots.html" %}

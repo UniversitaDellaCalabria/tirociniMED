@@ -92,7 +92,7 @@
             {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
           </td>
           <td><a href="{% url 'booking:student_dashboard' activity_department.activity.apprenticeship_id %}#bookings">{{ activity_department.activity.apprenticeship.name }}</a></td>
-          <td>{{ activity_department.activity.sector }}</td>
+          <td>{{ activity_department.activity.sector }}{% include "booking/shared/_activity_description.html" with activity=activity_department.activity %}</td>
           <td>{{ activity_department.department.name }}<br><small>{{ activity_department.department.site }}</small></td>
           <td><span class="badge {{ booking.badge_class }}">{{ booking.get_status_display }}</span></td>
         </tr>

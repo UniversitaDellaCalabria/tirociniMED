@@ -3,6 +3,7 @@ import logging
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import models
 from django.forms.models import BaseInlineFormSet
 from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
@@ -10,6 +11,7 @@ from django.urls import reverse
 from django.utils import formats, timezone
 from django.utils.dates import WEEKDAYS
 from django.utils.html import format_html
+from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
@@ -18,6 +20,7 @@ from unfold.widgets import (
     UnfoldAdminIntegerFieldWidget,
     UnfoldAdminSingleDateWidget,
     UnfoldAdminSingleTimeWidget,
+    UnfoldAdminTextareaWidget,
 )
 
 from booking import services as booking_services
@@ -96,8 +99,10 @@ class ApprenticeshipActivityInline(TabularInline):
     model = ApprenticeshipActivity
     formset = ApprenticeshipActivityInlineFormSet
     extra = 0
-    fields = ["sector", "ects", "min_entries", "is_active"]
+    fields = ["sector", "ects", "min_entries", "description", "is_active"]
     autocomplete_fields = ["sector"]
+    # Short description box, so the row stays compact.
+    formfield_overrides = {models.TextField: {"widget": UnfoldAdminTextareaWidget(attrs={"rows": 2})}}
     show_change_link = True
     # Nested inline (Unfold): the departments of each activity, in the apprenticeship page.
     # Tutors and slots are managed in the activity department page.
@@ -197,9 +202,9 @@ class ApprenticeshipActivityForm(forms.ModelForm):
 @admin.register(ApprenticeshipActivity)
 class ApprenticeshipActivityAdmin(UserStampedAdminMixin, ModelAdmin):
     form = ApprenticeshipActivityForm
-    list_display = ["apprenticeship", "sector", "ects", "min_entries", "is_active"]
+    list_display = ["apprenticeship", "sector", "short_description", "ects", "min_entries", "is_active"]
     list_filter = ["is_active", "apprenticeship__cohort", "sector"]
-    search_fields = ["apprenticeship__name", "sector__code", "sector__label"]
+    search_fields = ["apprenticeship__name", "sector__code", "sector__label", "description"]
     list_select_related = ["apprenticeship", "sector"]
     autocomplete_fields = ["sector"]
     inlines = [ActivityDepartmentInline]
@@ -208,6 +213,11 @@ class ApprenticeshipActivityAdmin(UserStampedAdminMixin, ModelAdmin):
     @admin.display(description=_("Go to the apprenticeship"))
     def apprenticeship_link(self, obj):
         return admin_link(obj.apprenticeship if obj else None)
+
+    @admin.display(description=_("description"))
+    def short_description(self, obj):
+        """The description cut to a short line, for the list."""
+        return Truncator(obj.description).chars(60) or "—"
 
     def get_deleted_objects(self, objs, request):
         """

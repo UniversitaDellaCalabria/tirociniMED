@@ -1458,11 +1458,19 @@ class ActivityCardsTests(ServiceTestCase):
         self.client.force_login(self.enrollment.user)
         self.url = f"/studente/tirocinio/{self.apprenticeship.pk}/"
 
-    def test_card_with_slots_open_by_default(self):
+    def test_card_with_slots_closed_by_default(self):
         page = self.client.get(self.url).content.decode()
         self.assertIn(f'id="activity-{self.activity.pk}-title"', page)
         self.assertIn(f"/studente/disponibilita/{self.availability.pk}/prenota/", page)
-        self.assertIn("<details class=\"panel\" open>", page)
+        self.assertIn("<details class=\"panel\">", page)
+        self.assertNotIn("<details class=\"panel\" open>", page)
+
+    def test_card_shows_the_description(self):
+        self.activity.description = "Seminar on <wound care>\nRoom 3"
+        self.activity.save()
+        page = self.client.get(self.url).content.decode()
+        card = page[page.index(f'id="activity-{self.activity.pk}-title"'):]
+        self.assertIn("Seminar on &lt;wound care&gt;<br>Room 3", card)
 
     def test_diary_inside_the_activity_card(self):
         booking = self.book(self.enrollment, self.availability)
@@ -1889,6 +1897,45 @@ class RosterSummaryTests(ServiceTestCase):
         RosterSummarySchedule.objects.filter(pk=self.schedule.pk).update(is_active=True)
         User.objects.filter(pk=self.other_tutor.pk).update(email="other@example.org")
         self.assertNotIn("other@example.org", [e.to[0] for e in self.run_command()])
+
+    def test_activity_description_in_the_summary(self):
+        self.activity.description = "Seminar\non   wounds"
+        self.activity.save()
+        body = self.run_command()[0].body
+        self.assertIn(f"{self.activity.sector} (Seminar on wounds)", body)
+
+
+class ActivityDescriptionTests(ServiceTestCase):
+    """The description of an activity is shown wherever the activity is."""
+
+    def setUp(self):
+        self.activity.description = "Seminar on wound care"
+        self.activity.save()
+        self.enrollment = self.enroll("student")
+        User.objects.filter(pk=self.enrollment.user_id).update(email="s@example.org")
+        self.enrollment.user.refresh_from_db()
+
+    def test_in_the_booking_emails(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.book(self.enrollment, self.availability)
+        self.assertIn("Seminar on wound care", mail.outbox[0].body)
+
+    def test_in_the_tutor_day_and_student_agenda(self):
+        self.book(self.enrollment, self.availability)
+        day = f"{timezone.localtime(self.availability.date_start).date():%Y-%m-%d}"
+        self.client.force_login(self.tutor_user)
+        self.assertContains(self.client.get("/tutor/", {"data": day}), "Seminar on wound care")
+        self.client.force_login(self.enrollment.user)
+        page = self.client.get(f"/studente/tirocinio/{self.apprenticeship.pk}/").content.decode()
+        # In the activity card and in the booking of the agenda.
+        self.assertEqual(page.count("Seminar on wound care"), 2)
+
+    def test_without_description_nothing_is_shown(self):
+        self.activity.description = ""
+        self.activity.save()
+        with self.captureOnCommitCallbacks(execute=True):
+            self.book(self.enrollment, self.availability)
+        self.assertNotIn("Description", mail.outbox[0].body)
 
 
 def taxpayer_id(prefix):

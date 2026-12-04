@@ -9,6 +9,7 @@
       <p class="mb-2">
         {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
         · {{ activity_department.activity.sector }}
+        {% include "booking/shared/_activity_description.html" with activity=activity_department.activity %}
         · {{ activity_department.department.name }}
         <span class="d-block small text-muted">{{ activity_department.department.site }}</span>
         {% include "booking/shared/_manager.html" with activity_department=activity_department %}

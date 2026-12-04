@@ -333,8 +333,6 @@ def student_dashboard(request, apprenticeship_id):
         item.limit_reached = item.active_bookings >= activity.min_entries
         item.diary = [b for b in logged_bookings if b.availability.activity_department.activity_id == activity.pk]
         item.diary_entries = sum(len(b.visible_log_entries) for b in item.diary)
-        # Slots panel open by default while the activity still needs attendances.
-        item.slots_open = bool(item.slots) and not item.is_completed and not item.limit_reached
     bookable_slots = sum(len(item.slots) for item in progress.activities)
 
     context = {

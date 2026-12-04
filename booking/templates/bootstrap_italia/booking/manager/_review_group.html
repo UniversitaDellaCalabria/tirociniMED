@@ -13,6 +13,7 @@ group page with the actions on all of them. Needs `entry` with `group_entries`.
           <time datetime="{{ availability.date_start|date:'c' }}">{{ availability.date_start|date:"j F Y" }}</time>,
           {{ availability.date_start|time:"H:i" }}–{{ availability.date_end|time:"H:i" }}
           · {{ availability.activity_department.activity.sector }} · {{ availability.activity_department.department }}
+          {% include "booking/shared/_activity_description.html" with activity=availability.activity_department.activity %}
         </span>
       </h3>
       <p class="small text-muted">

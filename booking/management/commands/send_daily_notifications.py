@@ -194,8 +194,10 @@ class Command(BaseCommand):
                 (item for pk in department_ids for item in by_department[pk]), key=lambda item: item[0].date_start
             )
             if dry_run:
+                bcc = schedule.bcc_addresses()
                 self.stdout.write(
                     f"Booked students summary '{schedule}' to {describe_user(user)}: {len(user_slots)} slots"
+                    + (f" (blind copy to {', '.join(bcc)})" if bcc else "")
                 )
                 continue
             notifications.roster_summary(user, schedule, start, end, user_slots)

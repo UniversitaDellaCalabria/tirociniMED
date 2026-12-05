@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 11:48+0100\n"
+"POT-Creation-Date: 2026-12-05 09:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgstr "ultimo aggiornamento manuale dei dati"
 msgid "last login context"
 msgstr "contesto dell'ultimo accesso"
 
-#: accounts/models.py:43 apprenticeship/models.py:196 booking/models.py:97
+#: accounts/models.py:43 apprenticeship/models.py:196 booking/models.py:98
 msgid "user"
 msgstr "utente"
 
@@ -126,7 +126,7 @@ msgstr "Settori scientifico disciplinari"
 msgid "Slots and students"
 msgstr "Turni e studenti"
 
-#: app/settings.py:272 booking/notifications.py:430
+#: app/settings.py:272 booking/notifications.py:435
 msgid "Slots"
 msgstr "Turni"
 
@@ -134,7 +134,7 @@ msgstr "Turni"
 msgid "Enrollments"
 msgstr "Iscrizioni"
 
-#: app/settings.py:278 booking/notifications.py:430
+#: app/settings.py:278 booking/notifications.py:435
 msgid "Bookings"
 msgstr "Prenotazioni"
 
@@ -242,8 +242,7 @@ msgstr "Descrizione"
 #: apprenticeship/admin.py:264
 msgid ""
 "Optional: the nature of the slots (e.g. seminar), the same for all of them."
-msgstr ""
-"Facoltativa: la natura dei turni (es. seminario), uguale per tutti."
+msgstr "Facoltativa: la natura dei turni (es. seminario), uguale per tutti."
 
 #: apprenticeship/admin.py:288
 msgid "Go to the activity"
@@ -275,7 +274,7 @@ msgid "E.g. MED/45."
 msgstr "Es. MED/45."
 
 #: apprenticeship/models.py:26 apprenticeship/models.py:45
-#: booking/models.py:541 structures/models.py:16 structures/models.py:39
+#: booking/models.py:542 structures/models.py:16 structures/models.py:39
 #: structures/models.py:98 structures/models.py:186
 msgid "name"
 msgstr "nome"
@@ -341,7 +340,7 @@ msgstr ""
 "dell'inizio del turno."
 
 #: apprenticeship/models.py:66 apprenticeship/models.py:106
-#: booking/models.py:103
+#: booking/models.py:104
 msgid "apprenticeship"
 msgstr "tirocinio"
 
@@ -397,7 +396,7 @@ msgstr "attività"
 msgid "department"
 msgstr "reparto"
 
-#: apprenticeship/models.py:168 booking/models.py:73
+#: apprenticeship/models.py:168 booking/models.py:74
 msgid "manager"
 msgstr "responsabile"
 
@@ -407,7 +406,7 @@ msgstr ""
 "Responsabile del reparto per questa attività. Può essere anche uno dei tutor."
 
 #: apprenticeship/models.py:173 apprenticeship/models.py:202
-#: booking/models.py:132
+#: booking/models.py:133
 msgid "activity department"
 msgstr "reparto dell'attività"
 
@@ -415,7 +414,7 @@ msgstr "reparto dell'attività"
 msgid "activity departments"
 msgstr "reparti delle attività"
 
-#: apprenticeship/models.py:206 booking/models.py:72
+#: apprenticeship/models.py:206 booking/models.py:73
 msgid "tutor"
 msgstr "tutor"
 
@@ -468,7 +467,7 @@ msgstr "Obbligatoria: viene registrata nello storico della presenza."
 msgid "Apprenticeship"
 msgstr "Tirocinio"
 
-#: booking/admin.py:72 booking/notifications.py:314
+#: booking/admin.py:72 booking/notifications.py:319
 #: booking/templates/bootstrap_italia/booking/tutor/group.html:34
 #: booking/templates/dashboard/booking/tutor/group.html:34
 msgid "Students"
@@ -516,15 +515,15 @@ msgstr ""
 msgid "free seats"
 msgstr "posti liberi"
 
-#: booking/admin.py:240 booking/models.py:138 structures/models.py:188
+#: booking/admin.py:240 booking/models.py:139 structures/models.py:188
 msgid "description"
 msgstr "descrizione"
 
-#: booking/admin.py:328 booking/models.py:65 booking/models.py:81
+#: booking/admin.py:328 booking/models.py:66 booking/models.py:82
 msgid "validated"
 msgstr "validata"
 
-#: booking/admin.py:332 booking/models.py:22 booking/models.py:83
+#: booking/admin.py:332 booking/models.py:23 booking/models.py:84
 msgid "deleted"
 msgstr "eliminata"
 
@@ -629,67 +628,67 @@ msgstr "Voce del diario restituita al tutor."
 msgid "Validation cancelled: the entry is under review again."
 msgstr "Validazione annullata: la voce è di nuovo in revisione."
 
-#: booking/models.py:17
+#: booking/models.py:18
 msgid "confirmed"
 msgstr "confermata"
 
-#: booking/models.py:18
+#: booking/models.py:19
 msgid "certified"
 msgstr "certificata"
 
-#: booking/models.py:19
+#: booking/models.py:20
 msgid "absent"
 msgstr "assente"
 
-#: booking/models.py:20
+#: booking/models.py:21
 msgid "justified absent"
 msgstr "assente giustificato"
 
-#: booking/models.py:21
+#: booking/models.py:22
 msgid "queued"
 msgstr "in lista d'attesa"
 
-#: booking/models.py:63
+#: booking/models.py:64
 msgid "draft"
 msgstr "bozza"
 
-#: booking/models.py:64
+#: booking/models.py:65
 msgid "under review"
 msgstr "in revisione"
 
-#: booking/models.py:66 booking/models.py:87
+#: booking/models.py:67 booking/models.py:88
 msgid "taken in charge"
 msgstr "presa in carico"
 
-#: booking/models.py:79
+#: booking/models.py:80
 msgid "created"
 msgstr "creata"
 
-#: booking/models.py:80
+#: booking/models.py:81
 msgid "edited"
 msgstr "modificata"
 
-#: booking/models.py:82
+#: booking/models.py:83
 msgid "validation cancelled"
 msgstr "validazione annullata"
 
-#: booking/models.py:84
+#: booking/models.py:85
 msgid "submitted for review"
 msgstr "inviata in revisione"
 
-#: booking/models.py:85
+#: booking/models.py:86
 msgid "review request withdrawn"
 msgstr "richiesta di revisione ritirata"
 
-#: booking/models.py:86
+#: booking/models.py:87
 msgid "returned to the tutor"
 msgstr "restituita al tutor"
 
-#: booking/models.py:106
+#: booking/models.py:107
 msgid "completion notified at"
 msgstr "completamento notificato il"
 
-#: booking/models.py:107
+#: booking/models.py:108
 msgid ""
 "When the student was told the apprenticeship requirements are met (sent only "
 "once)."
@@ -697,27 +696,27 @@ msgstr ""
 "Quando lo studente è stato avvisato del raggiungimento dei requisiti del "
 "tirocinio (inviato una sola volta)."
 
-#: booking/models.py:111 booking/models.py:288
+#: booking/models.py:112 booking/models.py:289
 msgid "enrollment"
 msgstr "iscrizione"
 
-#: booking/models.py:112
+#: booking/models.py:113
 msgid "enrollments"
 msgstr "iscrizioni"
 
-#: booking/models.py:134
+#: booking/models.py:135
 msgid "start"
 msgstr "inizio"
 
-#: booking/models.py:135
+#: booking/models.py:136
 msgid "end"
 msgstr "fine"
 
-#: booking/models.py:136
+#: booking/models.py:137
 msgid "maximum users"
 msgstr "numero massimo di utenti"
 
-#: booking/models.py:140
+#: booking/models.py:141
 msgid ""
 "Optional: the nature of the slot (e.g. seminar), shown wherever the slot "
 "appears and in the emails."
@@ -725,29 +724,29 @@ msgstr ""
 "Facoltativa: la natura del turno (es. seminario), mostrata ovunque compaia "
 "il turno e nelle email."
 
-#: booking/models.py:144
+#: booking/models.py:145
 msgid "activity availability"
 msgstr "turno"
 
-#: booking/models.py:145
+#: booking/models.py:146
 msgid "activity availabilities"
 msgstr "turni"
 
-#: booking/models.py:151
+#: booking/models.py:152
 msgid "The end must be after the start."
 msgstr "La fine deve essere successiva all'inizio."
 
-#: booking/models.py:195
+#: booking/models.py:196
 #, python-format
 msgid "The slot starts before the start of the apprenticeship (%(date)s)."
 msgstr "Il turno inizia prima dell'inizio del tirocinio (%(date)s)."
 
-#: booking/models.py:201
+#: booking/models.py:202
 #, python-format
 msgid "The slot ends after the end of the apprenticeship (%(date)s)."
 msgstr "Il turno termina dopo la fine del tirocinio (%(date)s)."
 
-#: booking/models.py:207
+#: booking/models.py:208
 #, python-format
 msgid ""
 "With these times some booked students would have overlapping slots: "
@@ -758,99 +757,99 @@ msgstr ""
 "%(conflicts)s. Sposta gli altri turni o chiedi agli studenti di annullare "
 "prima una delle prenotazioni."
 
-#: booking/models.py:294
+#: booking/models.py:295
 msgid "availability"
 msgstr "turno"
 
-#: booking/models.py:297
+#: booking/models.py:298
 msgid "current status"
 msgstr "stato attuale"
 
-#: booking/models.py:300
+#: booking/models.py:301
 msgid "reminder sent at"
 msgstr "promemoria inviato il"
 
-#: booking/models.py:301
+#: booking/models.py:302
 msgid "When the reminder email before the slot was sent (sent only once)."
 msgstr ""
 "Quando è stata inviata l'email di promemoria prima del turno (inviata una "
 "sola volta)."
 
-#: booking/models.py:305 booking/models.py:365 booking/models.py:407
+#: booking/models.py:306 booking/models.py:366 booking/models.py:408
 msgid "booking"
 msgstr "prenotazione"
 
-#: booking/models.py:306
+#: booking/models.py:307
 msgid "bookings"
 msgstr "prenotazioni"
 
-#: booking/models.py:351 booking/services.py:316 booking/services.py:543
+#: booking/models.py:352 booking/services.py:316 booking/services.py:543
 msgid ""
 "This availability does not belong to the apprenticeship of the enrollment."
 msgstr "Questo turno non appartiene al tirocinio dell'iscrizione."
 
-#: booking/models.py:367 booking/models.py:410
+#: booking/models.py:368 booking/models.py:411
 msgid "status"
 msgstr "stato"
 
-#: booking/models.py:368 booking/models.py:519 structures/models.py:67
+#: booking/models.py:369 booking/models.py:520 structures/models.py:67
 #: structures/models.py:136
 msgid "notes"
 msgstr "note"
 
-#: booking/models.py:371
+#: booking/models.py:372
 msgid "booking status"
 msgstr "stato della prenotazione"
 
-#: booking/models.py:372
+#: booking/models.py:373
 msgid "booking statuses"
 msgstr "stati delle prenotazioni"
 
-#: booking/models.py:409 booking/models.py:518
+#: booking/models.py:410 booking/models.py:519
 msgid "log"
 msgstr "testo"
 
-#: booking/models.py:409
+#: booking/models.py:410
 msgid "Text with minimal formatting (sanitized HTML)."
 msgstr "Testo con formattazione minima (HTML ripulito)."
 
-#: booking/models.py:418
+#: booking/models.py:419
 msgid "submitted by"
 msgstr "inviata da"
 
-#: booking/models.py:420
+#: booking/models.py:421
 msgid "submitted at"
 msgstr "inviata il"
 
-#: booking/models.py:428
+#: booking/models.py:429
 msgid "taken in charge by"
 msgstr "presa in carico da"
 
-#: booking/models.py:430
+#: booking/models.py:431
 msgid "taken in charge at"
 msgstr "presa in carico il"
 
-#: booking/models.py:438
+#: booking/models.py:439
 msgid "validated by"
 msgstr "validata da"
 
-#: booking/models.py:440
+#: booking/models.py:441
 msgid "validated at"
 msgstr "validata il"
 
-#: booking/models.py:448
+#: booking/models.py:449
 msgid "deleted by"
 msgstr "eliminata da"
 
-#: booking/models.py:450
+#: booking/models.py:451
 msgid "deleted at"
 msgstr "eliminata il"
 
-#: booking/models.py:452
+#: booking/models.py:453
 msgid "group"
 msgstr "gruppo"
 
-#: booking/models.py:453
+#: booking/models.py:454
 msgid ""
 "Entries written once for several students of the same slot share the same "
 "group."
@@ -858,23 +857,23 @@ msgstr ""
 "Le voci scritte una sola volta per più studenti dello stesso turno hanno lo "
 "stesso gruppo."
 
-#: booking/models.py:457 booking/models.py:508
+#: booking/models.py:458 booking/models.py:509
 msgid "log book entry"
 msgstr "voce del diario"
 
-#: booking/models.py:458
+#: booking/models.py:459
 msgid "log book entries"
 msgstr "voci del diario"
 
-#: booking/models.py:510
+#: booking/models.py:511
 msgid "action"
 msgstr "azione"
 
-#: booking/models.py:512
+#: booking/models.py:513
 msgid "role"
 msgstr "ruolo"
 
-#: booking/models.py:516
+#: booking/models.py:517
 msgid ""
 "Role of the user who did the action (manager or tutor of the activity "
 "department)."
@@ -882,41 +881,41 @@ msgstr ""
 "Ruolo di chi ha compiuto l'azione (responsabile o tutor del reparto "
 "dell'attività)."
 
-#: booking/models.py:519
+#: booking/models.py:520
 msgid "E.g. why the entry was returned."
 msgstr "Es. perché la voce è stata restituita."
 
-#: booking/models.py:522 booking/models.py:523
+#: booking/models.py:523 booking/models.py:524
 msgid "log book history"
 msgstr "storico del diario"
 
-#: booking/models.py:541
+#: booking/models.py:542
 msgid "E.g. Weekly plan."
 msgstr "Es. Piano settimanale."
 
-#: booking/models.py:543
+#: booking/models.py:544
 msgid "start of the first period"
 msgstr "inizio del primo periodo"
 
-#: booking/models.py:544
+#: booking/models.py:545
 msgid ""
 "The next periods follow one another. For weekly periods choose a Monday."
 msgstr ""
 "I periodi successivi si susseguono. Per periodi settimanali scegli un lunedì."
 
-#: booking/models.py:547
+#: booking/models.py:548
 msgid "days in the period"
 msgstr "giorni del periodo"
 
-#: booking/models.py:547
+#: booking/models.py:548
 msgid "E.g. 7 for one week."
 msgstr "Es. 7 per una settimana."
 
-#: booking/models.py:550
+#: booking/models.py:551
 msgid "days before the start"
 msgstr "giorni prima dell'inizio"
 
-#: booking/models.py:551
+#: booking/models.py:552
 msgid ""
 "How many days before the start of each period the email is sent (0 = on the "
 "first day)."
@@ -924,27 +923,46 @@ msgstr ""
 "Quanti giorni prima dell'inizio di ogni periodo viene inviata l'email (0 = "
 "il primo giorno)."
 
-#: booking/models.py:554
+#: booking/models.py:555
 msgid "last period sent"
 msgstr "ultimo periodo inviato"
 
-#: booking/models.py:555
+#: booking/models.py:556
 msgid "Start of the last period whose email was sent (sent only once)."
 msgstr ""
 "Inizio dell'ultimo periodo per cui è stata inviata l'email (inviata una sola "
 "volta)."
 
 #: booking/models.py:559
+msgid "blind copy (BCC)"
+msgstr "copia nascosta (CCN)"
+
+#: booking/models.py:561
+msgid ""
+"Optional email addresses, separated by commas or new lines, that receive a "
+"hidden copy of every email of this summary (one copy per recipient), e.g. to "
+"check the sending in the first periods."
+msgstr ""
+"Indirizzi email facoltativi, separati da virgole o a capo, che ricevono una "
+"copia nascosta di ogni email di questo riepilogo (una copia per "
+"destinatario), ad es. per controllare l'invio nei primi periodi."
+
+#: booking/models.py:567
 msgid "booked students summary"
 msgstr "riepilogo studenti prenotati"
 
-#: booking/models.py:560
+#: booking/models.py:568
 msgid "booked students summaries"
 msgstr "riepiloghi studenti prenotati"
 
-#: booking/models.py:566
+#: booking/models.py:574
 msgid "The period must last at least one day."
 msgstr "Il periodo deve durare almeno un giorno."
+
+#: booking/models.py:608
+#, python-format
+msgid "Not valid email addresses: %(addresses)s"
+msgstr "Indirizzi email non validi: %(addresses)s"
 
 #: booking/notifications.py:62
 #: booking/templates/bootstrap_italia/booking/student/enrollment_list.html:81
@@ -974,15 +992,15 @@ msgstr "Responsabile"
 msgid "When"
 msgstr "Quando"
 
-#: booking/notifications.py:126 booking/notifications.py:247
+#: booking/notifications.py:131 booking/notifications.py:252
 msgid "Open my apprenticeship"
 msgstr "Apri il mio tirocinio"
 
-#: booking/notifications.py:139
+#: booking/notifications.py:144
 msgid "You are in the waiting list"
 msgstr "Sei in lista d'attesa"
 
-#: booking/notifications.py:140
+#: booking/notifications.py:145
 msgid ""
 "No seat was free: you will get an email if one becomes free, and the first "
 "one confirming takes it."
@@ -990,31 +1008,31 @@ msgstr ""
 "Non c'erano posti liberi: riceverai un'email se se ne libera uno, e il primo "
 "che conferma lo ottiene."
 
-#: booking/notifications.py:145
+#: booking/notifications.py:150
 msgid "Booking confirmed"
 msgstr "Prenotazione confermata"
 
-#: booking/notifications.py:145
+#: booking/notifications.py:150
 msgid "Your booking is confirmed"
 msgstr "La tua prenotazione è confermata"
 
-#: booking/notifications.py:146
+#: booking/notifications.py:151
 msgid "You can cancel it from your page until the cancellation deadline."
 msgstr "Puoi annullarla dalla tua pagina fino al termine di annullamento."
 
-#: booking/notifications.py:154
+#: booking/notifications.py:159
 msgid "Booking cancelled"
 msgstr "Prenotazione annullata"
 
-#: booking/notifications.py:154
+#: booking/notifications.py:159
 msgid "Your booking has been cancelled"
 msgstr "La tua prenotazione è stata annullata"
 
-#: booking/notifications.py:179
+#: booking/notifications.py:184
 msgid "A seat is free"
 msgstr "Si è liberato un posto"
 
-#: booking/notifications.py:180
+#: booking/notifications.py:185
 msgid ""
 "You are in the waiting list: the first user who confirms the booking takes "
 "the seat."
@@ -1022,39 +1040,39 @@ msgstr ""
 "Sei in lista d'attesa: il primo utente che conferma la prenotazione ottiene "
 "il posto."
 
-#: booking/notifications.py:201
+#: booking/notifications.py:206
 msgid "Slot cancelled"
 msgstr "Turno annullato"
 
-#: booking/notifications.py:201
+#: booking/notifications.py:206
 msgid "A slot you booked has been cancelled"
 msgstr "Un turno che avevi prenotato è stato annullato"
 
-#: booking/notifications.py:202
+#: booking/notifications.py:207
 msgid "Book another slot from your page."
 msgstr "Prenota un altro turno dalla tua pagina."
 
-#: booking/notifications.py:204
+#: booking/notifications.py:209
 msgid "Slot changed"
 msgstr "Turno modificato"
 
-#: booking/notifications.py:204
+#: booking/notifications.py:209
 msgid "A slot you booked has changed"
 msgstr "Un turno che hai prenotato è stato modificato"
 
-#: booking/notifications.py:205
+#: booking/notifications.py:210
 msgid "Check the new date and time below."
 msgstr "Controlla qui sotto la nuova data e il nuovo orario."
 
-#: booking/notifications.py:215
+#: booking/notifications.py:220
 msgid "Reminder: slot tomorrow"
 msgstr "Promemoria: turno domani"
 
-#: booking/notifications.py:215
+#: booking/notifications.py:220
 msgid "Your slot is tomorrow"
 msgstr "Il tuo turno è domani"
 
-#: booking/notifications.py:216
+#: booking/notifications.py:221
 msgid ""
 "If you cannot attend, cancel the booking from your page if the deadline "
 "allows it."
@@ -1062,33 +1080,33 @@ msgstr ""
 "Se non puoi partecipare, annulla la prenotazione dalla tua pagina, se il "
 "termine lo consente."
 
-#: booking/notifications.py:232
+#: booking/notifications.py:237
 msgid "Attendance corrected"
 msgstr "Presenza corretta"
 
-#: booking/notifications.py:232
+#: booking/notifications.py:237
 msgid "Attendance recorded"
 msgstr "Presenza registrata"
 
-#: booking/notifications.py:235
+#: booking/notifications.py:240
 #, python-format
 msgid "Status: %(status)s."
 msgstr "Stato: %(status)s."
 
-#: booking/notifications.py:245
+#: booking/notifications.py:250
 msgid "Apprenticeship completed"
 msgstr "Tirocinio completato"
 
-#: booking/notifications.py:245
+#: booking/notifications.py:250
 msgid "You met the requirements of the apprenticeship"
 msgstr "Hai raggiunto i requisiti del tirocinio"
 
-#: booking/notifications.py:246
+#: booking/notifications.py:251
 #, python-format
 msgid "Congratulations! %(apprenticeship)s is completed."
 msgstr "Complimenti! %(apprenticeship)s è completato."
 
-#: booking/notifications.py:257
+#: booking/notifications.py:262
 #: booking/templates/admin/booking/enrollment/import.html:18
 #: booking/templates/bootstrap_italia/booking/tutor/group.html:44
 #: booking/templates/bootstrap_italia/booking/tutor/history.html:47
@@ -1098,128 +1116,128 @@ msgstr "Complimenti! %(apprenticeship)s è completato."
 msgid "Student"
 msgstr "Studente"
 
-#: booking/notifications.py:265
+#: booking/notifications.py:270
 msgid "Diary entry to review"
 msgstr "Voce di diario da rivedere"
 
-#: booking/notifications.py:265
+#: booking/notifications.py:270
 msgid "A diary entry is waiting for your review"
 msgstr "Una voce di diario attende la tua revisione"
 
-#: booking/notifications.py:266
+#: booking/notifications.py:271
 msgid "Take it in charge to validate it or return it to the tutor."
 msgstr "Prendila in carico per validarla o restituirla al tutor."
 
-#: booking/notifications.py:267 booking/notifications.py:341
+#: booking/notifications.py:272 booking/notifications.py:346
 msgid "Open the manager area"
 msgstr "Apri l'area responsabile"
 
-#: booking/notifications.py:275
+#: booking/notifications.py:280
 msgid "Diary entry returned"
 msgstr "Voce di diario restituita"
 
-#: booking/notifications.py:275
+#: booking/notifications.py:280
 msgid "A diary entry has been returned to you"
 msgstr "Una voce di diario ti è stata restituita"
 
-#: booking/notifications.py:276 booking/notifications.py:364
+#: booking/notifications.py:281 booking/notifications.py:369
 #, python-format
 msgid "Note of the manager: %(notes)s"
 msgstr "Nota del responsabile: %(notes)s"
 
-#: booking/notifications.py:277 booking/notifications.py:295
+#: booking/notifications.py:282 booking/notifications.py:300
 msgid "Open the diary"
 msgstr "Apri il diario"
 
-#: booking/notifications.py:288 booking/notifications.py:294
+#: booking/notifications.py:293 booking/notifications.py:299
 msgid "Diary entry validated"
 msgstr "Voce di diario validata"
 
-#: booking/notifications.py:288
+#: booking/notifications.py:293
 msgid "A new entry of your diary has been validated"
 msgstr "Una nuova voce del tuo diario è stata validata"
 
-#: booking/notifications.py:294
+#: booking/notifications.py:299
 msgid "Your diary entry has been validated"
 msgstr "La tua voce di diario è stata validata"
 
-#: booking/notifications.py:334
+#: booking/notifications.py:339
 msgid "Diary entries to review"
 msgstr "Voci di diario da rivedere"
 
-#: booking/notifications.py:336
+#: booking/notifications.py:341
 #, python-format
 msgid "%(count)s diary entry is waiting for your review"
 msgid_plural "%(count)s diary entries are waiting for your review"
 msgstr[0] "%(count)s voce di diario attende la tua revisione"
 msgstr[1] "%(count)s voci di diario attendono la tua revisione"
 
-#: booking/notifications.py:340
+#: booking/notifications.py:345
 msgid "Take them in charge to validate them or return them to the tutor."
 msgstr "Prendile in carico per validarle o restituirle al tutor."
 
-#: booking/notifications.py:358
+#: booking/notifications.py:363
 msgid "Diary entries returned"
 msgstr "Voci di diario restituite"
 
-#: booking/notifications.py:360
+#: booking/notifications.py:365
 #, python-format
 msgid "%(count)s diary entry has been returned to you"
 msgid_plural "%(count)s diary entries have been returned to you"
 msgstr[0] "%(count)s voce di diario ti è stata restituita"
 msgstr[1] "%(count)s voci di diario ti sono state restituite"
 
-#: booking/notifications.py:365 booking/notifications.py:391
-#: booking/notifications.py:431 booking/notifications.py:451
+#: booking/notifications.py:370 booking/notifications.py:396
+#: booking/notifications.py:436 booking/notifications.py:457
 msgid "Open the tutor area"
 msgstr "Apri l'area tutor"
 
-#: booking/notifications.py:385
+#: booking/notifications.py:390
 msgid "Diary entries validated"
 msgstr "Voci di diario validate"
 
-#: booking/notifications.py:387
+#: booking/notifications.py:392
 #, python-format
 msgid "%(count)s of your diary entries has been validated"
 msgid_plural "%(count)s of your diary entries have been validated"
 msgstr[0] "%(count)s tua voce di diario è stata validata"
 msgstr[1] "%(count)s tue voci di diario sono state validate"
 
-#: booking/notifications.py:409
+#: booking/notifications.py:414
 #, python-format
 msgid "from %(start)s to %(end)s"
 msgstr "dal %(start)s al %(end)s"
 
-#: booking/notifications.py:420
+#: booking/notifications.py:425
 #, python-format
 msgid "%(when)s · %(department)s, %(activity)s: %(students)s"
 msgstr "%(when)s · %(department)s, %(activity)s: %(students)s"
 
-#: booking/notifications.py:428
+#: booking/notifications.py:433
 #, python-format
 msgid "%(name)s: booked students %(period)s"
 msgstr "%(name)s: studenti prenotati %(period)s"
 
-#: booking/notifications.py:429
+#: booking/notifications.py:434
 #, python-format
 msgid "Students booked %(period)s"
 msgstr "Studenti prenotati %(period)s"
 
-#: booking/notifications.py:446
+#: booking/notifications.py:452
 #, python-format
 msgid "Diaries to write: %(count)s."
 msgstr "Diari da compilare: %(count)s."
 
-#: booking/notifications.py:448
+#: booking/notifications.py:454
 #, python-format
 msgid "Diary entries waiting for your review: %(count)s."
 msgstr "Voci di diario in attesa della tua revisione: %(count)s."
 
-#: booking/notifications.py:450
+#: booking/notifications.py:456
 msgid "Diaries to complete"
 msgstr "Diari da completare"
 
-#: booking/notifications.py:450
+#: booking/notifications.py:456
 msgid "Your diaries to complete"
 msgstr "I tuoi diari da completare"
 

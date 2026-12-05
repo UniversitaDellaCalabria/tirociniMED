@@ -423,7 +423,7 @@ class RosterSummaryScheduleAdmin(UserStampedAdminMixin, ModelAdmin):
     list_filter = ["is_active"]
     search_fields = ["name"]
     fields = [
-        "name", "first_period_start", "period_days", "days_before", "is_active",
+        "name", "first_period_start", "period_days", "days_before", "bcc", "is_active",
         "last_period_start", "created_by", "created_at", "updated_by", "updated_at",
     ]
     readonly_fields = ["last_period_start", "created_at", "updated_at"]

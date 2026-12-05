@@ -2,6 +2,7 @@ import datetime
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils import formats, timezone
@@ -554,6 +555,13 @@ class RosterSummarySchedule(ActivableModel, TimeStampedModel, UserStampedModel):
         _("last period sent"), null=True, blank=True, editable=False,
         help_text=_("Start of the last period whose email was sent (sent only once)."),
     )
+    bcc = models.TextField(
+        _("blind copy (BCC)"), blank=True,
+        help_text=_(
+            "Optional email addresses, separated by commas or new lines, that receive a hidden copy "
+            "of every email of this summary (one copy per recipient), e.g. to check the sending in the first periods."
+        ),
+    )
 
     class Meta:
         verbose_name = _("booked students summary")
@@ -569,6 +577,36 @@ class RosterSummarySchedule(ActivableModel, TimeStampedModel, UserStampedModel):
 
     def __str__(self):
         return self.name
+
+    def bcc_addresses(self):
+        """
+        Returns the addresses of the blind copy.
+
+        Returns:
+            The list of the addresses in bcc, without empty items and
+            duplicates, in their order.
+        """
+        addresses = (item.strip() for item in self.bcc.replace(",", "\n").splitlines())
+        return list(dict.fromkeys(address for address in addresses if address))
+
+    def clean(self):
+        """
+        Checks the addresses of the blind copy.
+
+        Raises:
+            ValidationError: If an address is not a valid email address.
+        """
+        super().clean()
+        invalid = []
+        for address in self.bcc_addresses():
+            try:
+                validate_email(address)
+            except ValidationError:
+                invalid.append(address)
+        if invalid:
+            raise ValidationError({
+                "bcc": _("Not valid email addresses: %(addresses)s") % {"addresses": ", ".join(invalid)}
+            })
 
     def period_to_send(self, today):
         """

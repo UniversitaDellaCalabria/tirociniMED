@@ -294,6 +294,7 @@ Per aiutare tutor e responsabili a **pianificare le attività in reparto**, in *
 | **Inizio del primo periodo** | da qui i periodi si susseguono uno dopo l'altro | un lunedì |
 | **Giorni del periodo** | durata di ogni periodo | 7 = una settimana |
 | **Giorni prima dell'inizio** | quanto prima dell'inizio del periodo inviare l'email (0 = il primo giorno) | 3 = il venerdì prima |
+| **Copia nascosta (CCN)** | facoltativo: indirizzi (separati da virgole o a capo) che ricevono in copia nascosta **ogni** email del riepilogo, una per destinatario; utile per controllare l'invio nei primi periodi, poi si svuota | `amministratore@unical.it` |
 
 Esempio: *inizio lunedì 7 dicembre, 7 giorni, 3 giorni prima* → ogni venerdì parte il riepilogo della settimana da lunedì a domenica successiva.
 

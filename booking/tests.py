@@ -1906,6 +1906,26 @@ class RosterSummaryTests(ServiceTestCase):
         User.objects.filter(pk=self.other_tutor.pk).update(email="other@example.org")
         self.assertNotIn("other@example.org", [e.to[0] for e in self.run_command()])
 
+    def test_blind_copy_of_every_email(self):
+        self.schedule.bcc = "admin1@example.org,\n admin2@example.org ,admin1@example.org\n\n"
+        self.schedule.save()
+        self.assertEqual(self.schedule.bcc_addresses(), ["admin1@example.org", "admin2@example.org"])
+        emails = self.run_command()
+        self.assertEqual(len(emails), 2)  # Manager and tutor: one copy each.
+        for email in emails:
+            self.assertEqual(email.bcc, ["admin1@example.org", "admin2@example.org"])
+            # Hidden: not in the headers the recipient sees.
+            self.assertNotIn("admin1@example.org", email.message().as_string())
+
+    def test_no_blind_copy_by_default(self):
+        self.assertTrue(all(email.bcc == [] for email in self.run_command()))
+
+    def test_blind_copy_addresses_are_validated(self):
+        self.schedule.bcc = "admin@example.org, not-an-address"
+        with self.assertRaises(ValidationError) as context:
+            self.schedule.full_clean()
+        self.assertIn("not-an-address", str(context.exception.message_dict["bcc"]))
+
     def test_slot_description_in_the_summary(self):
         self.slot.description = "Seminar\non   wounds"
         self.slot.save()

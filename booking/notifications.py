@@ -70,7 +70,7 @@ def _slot_details(availability):
     ]
 
 
-def send(user, subject, heading, paragraphs=(), details=(), action=None, event="notification"):
+def send(user, subject, heading, paragraphs=(), details=(), action=None, event="notification", bcc=()):
     """
     Sends a notification email to a user, after the current transaction commits.
 
@@ -85,6 +85,7 @@ def send(user, subject, heading, paragraphs=(), details=(), action=None, event="
         details: Label/value pairs shown as a list.
         action: Optional (label, absolute URL) of the main button.
         event: Short name of the event, for the logs.
+        bcc: Optional addresses that receive a hidden copy.
 
     Returns:
         None.
@@ -108,6 +109,7 @@ def send(user, subject, heading, paragraphs=(), details=(), action=None, event="
                 subject=f"[{_('Apprenticeship management')}] {subject}",
                 body=render_to_string("emails/notification.txt", context),
                 to=[user.email],
+                bcc=list(bcc),
             )
             message.attach_alternative(render_to_string("emails/notification.html", context), "text/html")
         try:
@@ -115,7 +117,10 @@ def send(user, subject, heading, paragraphs=(), details=(), action=None, event="
         except Exception:
             logger.exception("Email %s to %s failed", event, describe_user(user))
         else:
-            logger.info("Email %s sent to %s", event, describe_user(user))
+            if bcc:
+                logger.info("Email %s sent to %s (blind copy to %s)", event, describe_user(user), ", ".join(bcc))
+            else:
+                logger.info("Email %s sent to %s", event, describe_user(user))
 
     transaction.on_commit(deliver)
 
@@ -429,6 +434,7 @@ def roster_summary(user, schedule, start, end, slots):
         _("Students booked %(period)s") % {"period": period}, paragraphs,
         [(_("Slots"), len(slots)), (_("Bookings"), sum(len(students) for _slot, students in slots))],
         (_("Open the tutor area"), absolute_url(reverse("tutor:day"))), event="roster_summary",
+        bcc=schedule.bcc_addresses(),
     )
 
 

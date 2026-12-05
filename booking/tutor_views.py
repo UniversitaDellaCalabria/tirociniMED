@@ -238,8 +238,11 @@ def day(request):
             booking.can_mark = slot.started and booking.status == BookingStatus.CONFIRMED
             booking.can_justify = slot.started and booking.status == BookingStatus.ABSENT
             booking.can_write_diary = slot.ended and booking.status == BookingStatus.CERTIFIED
+            # Cancelled on behalf of the student, until the start (services.cancel_on_behalf).
+            booking.can_cancel = not slot.started and booking.status == BookingStatus.CONFIRMED
             booking.badge_class = STATUS_BADGE_CLASSES.get(booking.status, "bg-secondary")
         slot.has_pending = any(b.can_mark or b.can_justify for b in slot.roster)
+        slot.cancellable = [b for b in slot.roster if b.can_cancel]
         # Students to add in presence: searched (cerca-<slot id>), never listed all.
         slot.walk_in_param = f"cerca-{slot.pk}"
         slot.walk_in_query = request.GET.get(slot.walk_in_param, "").strip()
@@ -379,6 +382,33 @@ def walk_in(request, availability_id):
             lambda: services.add_walk_in(enrollment, slot, request.user),
             _("%(student)s added as present.") % {"student": enrollment.user},
         )
+    return redirect(_day_url(timezone.localtime(slot.date_start).date(), f"slot-{slot.pk}"))
+
+
+@login_required
+@require_POST
+def cancel_booking(request, booking_id):
+    """
+    Cancels a booking on behalf of the student, with the reason in "notes"
+    (see services.cancel_on_behalf).
+
+    Args:
+        request: The current HttpRequest.
+        booking_id: The ActivityUserBooking primary key.
+
+    Returns:
+        A redirect to the day page of the slot.
+    """
+    _require_tutor(request)
+    booking = get_object_or_404(
+        ActivityUserBooking.objects.select_related("enrollment__user", "availability"), pk=booking_id
+    )
+    _run(
+        request,
+        lambda: services.cancel_on_behalf(booking, request.user, request.POST.get("notes", "")),
+        _("Booking of %(student)s cancelled: the student has been notified.") % {"student": booking.enrollment.user},
+    )
+    slot = booking.availability
     return redirect(_day_url(timezone.localtime(slot.date_start).date(), f"slot-{slot.pk}"))
 
 

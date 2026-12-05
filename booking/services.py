@@ -343,12 +343,32 @@ def book(enrollment, availability, user):
     return booking
 
 
+def booking_cancel_until(booking, availability=None):
+    """
+    Returns until when the student can cancel a booking.
+
+    Args:
+        booking: The CONFIRMED or QUEUED ActivityUserBooking.
+        availability: Its ActivityAvailability, if already loaded.
+
+    Returns:
+        The cancellation deadline of the slot for a confirmed booking, the
+        start of the slot for a queued one (it takes no seat).
+    """
+    availability = availability or booking.availability
+    if booking.status == BookingStatus.QUEUED:
+        return availability.date_start
+    return availability.cancellation_deadline()
+
+
 @logged
 @transaction.atomic
 def cancel(booking, user, notes=""):
     """
-    Cancels a confirmed or queued booking, until the cancellation deadline
-    (cancellation_hours of the apprenticeship before the availability starts).
+    Cancels a confirmed booking until the cancellation deadline
+    (cancellation_hours of the apprenticeship before the availability
+    starts), or a queued one until the start of the availability (a queued
+    booking takes no seat, so the deadline does not apply).
 
     If a confirmed booking is cancelled, the users in the queue are
     notified by email that a seat is free (see notify_queue).
@@ -371,7 +391,7 @@ def cancel(booking, user, notes=""):
 
     if booking.status not in (BookingStatus.CONFIRMED, BookingStatus.QUEUED):
         raise BookingError(_("Only confirmed or queued bookings can be cancelled."))
-    if timezone.now() >= availability.cancellation_deadline():
+    if timezone.now() >= booking_cancel_until(booking, availability):
         raise BookingError(_("The deadline to cancel this booking has passed."))
 
     freed_seat = booking.status == BookingStatus.CONFIRMED
@@ -380,6 +400,53 @@ def cancel(booking, user, notes=""):
         # The emails are sent only if the cancellation is committed (notifications.send).
         notify_queue(availability)
     notifications.booking_cancelled(booking)
+    return booking
+
+
+@logged
+@transaction.atomic
+def cancel_on_behalf(booking, user, notes):
+    """
+    Cancels a confirmed or queued booking on behalf of the student (e.g.
+    when the cancellation deadline has passed), until the start of the slot.
+
+    Allowed to the manager and the active tutors of the activity
+    department of the slot. The reason is required: it is recorded in the
+    status history and sent to the student. As in cancel, if a confirmed
+    booking is cancelled the users in the queue are notified that a seat
+    is free; the student can then book again.
+
+    Args:
+        booking: The ActivityUserBooking to cancel.
+        user: The manager or tutor making the change.
+        notes: The reason of the cancellation (required).
+
+    Returns:
+        The ActivityUserBooking, with status DELETED.
+
+    Raises:
+        PermissionDenied: If the user is not the manager or a tutor of the
+            activity department.
+        BookingError: If the reason is missing or the booking cannot be
+            cancelled.
+    """
+    availability = _lock_availability(booking.availability)
+    booking.refresh_from_db()
+    _check_tutor(user, booking)
+    notes = (notes or "").strip()
+    if not notes:
+        raise BookingError(_("The reason of the cancellation is required."))
+    if booking.status not in (BookingStatus.CONFIRMED, BookingStatus.QUEUED):
+        raise BookingError(_("Only confirmed or queued bookings can be cancelled."))
+    if availability.date_start <= timezone.now():
+        raise BookingError(_("This availability has already started."))
+
+    freed_seat = booking.status == BookingStatus.CONFIRMED
+    _add_status(booking, BookingStatus.DELETED, user, notes)
+    if freed_seat:
+        # The emails are sent only if the cancellation is committed (notifications.send).
+        notify_queue(availability)
+    notifications.booking_cancelled_on_behalf(booking, user, notes)
     return booking
 
 

@@ -62,6 +62,11 @@
                     {% translate "Diary" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}of {{ student }}{% endblocktranslate %}</span>
                   </a>
                   {% endif %}
+                  {% if booking.can_cancel %}
+                  <button type="button" class="btn btn-outline-danger btn-xs ms-2" data-bs-toggle="modal" data-bs-target="#cancel-booking-{{ booking.pk }}">
+                    {% translate "Cancel booking" %}<span class="visually-hidden"> {% blocktranslate with student=booking.enrollment.user %}of {{ student }}{% endblocktranslate %}</span>
+                  </button>
+                  {% endif %}
                 </span>
               </div>
               {% endif %}
@@ -76,6 +81,8 @@
           </button>
           {% endif %}
         </form>
+        {# Outside the attendance form: each modal has its own form. #}
+        {% for booking in slot.cancellable %}{% include "booking/tutor/_cancel_booking_modal.html" %}{% endfor %}
         {% if slot.has_pending %}
         {% include "core/_confirm_modal.html" with modal_prefix="confirm-attendance-" modal_key=slot.pk title=_("Confirm attendances") message=_("Recorded attendances cannot be changed by tutors: check them before saving.") confirm_label=_("Save attendances") summary=True empty_message=_("No attendance selected.") %}
         {% endif %}

@@ -22,6 +22,7 @@ from .models import (
     SEAT_STATUSES,
     ActivityAvailability,
     ActivityUserBooking,
+    ActivityUserBookingStatus,
     ActivityUserLogBook,
     BookingStatus,
     Enrollment,
@@ -212,6 +213,11 @@ def student_dashboard(request, apprenticeship_id):
         )
         .prefetch_related(
             Prefetch(
+                "status_history",
+                queryset=ActivityUserBookingStatus.objects.select_related("created_by").order_by("created_at", "pk"),
+                to_attr="statuses",
+            ),
+            Prefetch(
                 "log_entries",
                 # Students see only the entries validated by the manager.
                 queryset=ActivityUserLogBook.objects.filter(
@@ -230,9 +236,19 @@ def student_dashboard(request, apprenticeship_id):
         if b.status not in UPCOMING_STATUSES or visibility.is_availability_usable(b.availability)
     ]
     for booking in bookings:
-        booking.can_cancel = booking.status in UPCOMING_STATUSES and now < booking.availability.cancellation_deadline()
+        if booking.status in UPCOMING_STATUSES:
+            # Queued bookings until the start of the slot (services.booking_cancel_until).
+            booking.cancel_until = services.booking_cancel_until(booking)
+            booking.can_cancel = now < booking.cancel_until
+        else:
+            booking.can_cancel = False
         booking.is_queued = booking.status == BookingStatus.QUEUED
         booking.badge_class = STATUS_BADGE_CLASSES.get(booking.status, "bg-secondary")
+        # Cancelled by a manager or tutor on behalf of the student: who and why.
+        last = booking.statuses[-1] if booking.statuses else None
+        booking.cancelled_on_behalf = (
+            last if booking.status == BookingStatus.DELETED and last and last.created_by_id != request.user.pk else None
+        )
     upcoming = [b for b in bookings if b.status in UPCOMING_STATUSES]
     history = [b for b in bookings if b.status not in UPCOMING_STATUSES]
 

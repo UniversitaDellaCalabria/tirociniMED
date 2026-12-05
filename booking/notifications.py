@@ -161,6 +161,18 @@ def booking_cancelled(booking):
     )
 
 
+def booking_cancelled_on_behalf(booking, user, notes):
+    """A manager or tutor cancelled a booking on behalf of the student, with a reason."""
+    send(
+        booking.enrollment.user, _("Booking cancelled"), _("Your booking has been cancelled"),
+        [
+            _("%(user)s cancelled your booking. Reason: %(notes)s") % {"user": user, "notes": notes},
+            _("You can book another slot from your apprenticeship page."),
+        ],
+        _slot_details(booking.availability), _student_link(booking), event="booking_cancelled_on_behalf",
+    )
+
+
 def seat_freed(availability):
     """
     A confirmed booking was cancelled: tells the users in the waiting list.

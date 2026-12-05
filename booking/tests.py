@@ -321,6 +321,25 @@ class BookingServiceTests(ServiceTestCase):
         early = self.book(self.enroll("early"), self.create_availability(days=3))
         self.assertEqual(self.cancel(early).status, BookingStatus.DELETED)
 
+    def test_queued_booking_cancelled_until_the_start(self):
+        Apprenticeship.objects.filter(pk=self.apprenticeship.pk).update(cancellation_hours=48)
+        self.availability.refresh_from_db()
+        self.book(self.enroll("a"), self.availability)
+        self.book(self.enroll("b"), self.availability)
+        queued = self.book(self.enroll("queued"), self.availability)
+        self.assertEqual(queued.status, BookingStatus.QUEUED)
+        # The 48 hours deadline has passed, but a queued booking takes no seat.
+        self.assertEqual(services.booking_cancel_until(queued), self.availability.date_start)
+        self.client.force_login(queued.enrollment.user)
+        page = self.client.get(f"/studente/tirocinio/{self.apprenticeship.pk}/")
+        self.assertContains(page, f'data-bs-target="#cancel-booking-{queued.pk}"')
+        self.assertEqual(self.cancel(queued).status, BookingStatus.DELETED)
+        # Not after the start.
+        again = self.book(queued.enrollment, self.availability)
+        self.make_started(self.availability)
+        with self.assertRaisesMessage(BookingError, "deadline"):
+            self.cancel(again)
+
     def test_manager_can_certify(self):
         booking = self.book(self.enroll("a"), self.availability)
         self.make_started(self.availability)
@@ -1455,6 +1474,98 @@ class ActorRoleTests(ServiceTestCase):
         # The logs name the student of the entry and the user doing the action.
         student = self.booking.enrollment.user
         self.assertTrue(any(f"[User#{student.pk} {student.username}" in line for line in logs.output))
+
+
+class CancelOnBehalfTests(ServiceTestCase):
+    """Managers and tutors cancel a booking for the student, with a reason, until the start of the slot."""
+
+    fill_and_queue = QueueServiceTests.fill_and_queue
+
+    def setUp(self):
+        # The student can no longer cancel: the deadline has passed.
+        Apprenticeship.objects.filter(pk=self.apprenticeship.pk).update(cancellation_hours=100000)
+        self.availability.refresh_from_db()
+        self.fill_and_queue()
+        User.objects.filter(pk=self.first.enrollment.user_id).update(email="first@example.org")
+        self.first.enrollment.user.refresh_from_db()
+
+    def test_student_cannot_but_tutor_and_manager_can(self):
+        with self.assertRaises(services.BookingError):
+            self.cancel(self.first)
+        for user in (self.tutor_user, self.manager):
+            booking = self.book(self.enroll(f"x_{user.username}"), self.other_slot()) if user == self.manager else self.first
+            services.cancel_on_behalf(booking, user, "Sick")
+            self.assertEqual(booking.status, BookingStatus.DELETED)
+            last = booking.latest_status_entry()
+            self.assertEqual((last.created_by, last.notes), (user, "Sick"))
+
+    def other_slot(self):
+        return ActivityAvailability.objects.create(
+            activity_department=self.activity_department,
+            date_start=self.availability.date_start + datetime.timedelta(days=1),
+            date_end=self.availability.date_end + datetime.timedelta(days=1),
+        )
+
+    def test_reason_required_and_other_departments_refused(self):
+        with self.assertRaises(services.BookingError):
+            services.cancel_on_behalf(self.first, self.tutor_user, "   ")
+        for user in (self.other_tutor, self.operator, self.first.enrollment.user):
+            with self.assertRaises(PermissionDenied):
+                services.cancel_on_behalf(self.first, user, "Sick")
+        self.first.refresh_from_db()
+        self.assertEqual(self.first.status, BookingStatus.CONFIRMED)
+
+    def test_not_after_the_start(self):
+        self.make_started(self.availability)
+        with self.assertRaises(services.BookingError):
+            services.cancel_on_behalf(self.first, self.tutor_user, "Sick")
+
+    def test_queue_and_student_notified_then_student_books_again(self):
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            services.cancel_on_behalf(self.first, self.tutor_user, "Sick")
+        by_recipient = {m.to[0]: m for m in mail.outbox}
+        self.assertEqual(sorted(by_recipient), ["first@example.org", "queued@example.org"])
+        self.assertIn("first user who confirms", by_recipient["queued@example.org"].body)
+        self.assertIn("Reason: Sick", by_recipient["first@example.org"].body)
+        self.assertIn(str(self.tutor_user), by_recipient["first@example.org"].body)
+        # The seat is free: the queue can take it, then the student can book again (queued).
+        services.confirm_from_queue(self.queued, self.queued.enrollment.user)
+        again = self.book(self.first.enrollment, self.availability)
+        self.assertEqual((again.pk, again.status), (self.first.pk, BookingStatus.QUEUED))
+
+    def test_queued_booking_frees_no_seat(self):
+        mail.outbox = []
+        with self.captureOnCommitCallbacks(execute=True):
+            services.cancel_on_behalf(self.queued, self.manager, "Not needed")
+        self.assertEqual([m.to[0] for m in mail.outbox], ["queued@example.org"])
+        self.assertIn("Reason: Not needed", mail.outbox[0].body)
+
+    def test_day_page_button_and_view(self):
+        day = f"{timezone.localtime(self.availability.date_start).date():%Y-%m-%d}"
+        self.client.force_login(self.tutor_user)
+        page = self.client.get("/tutor/", {"data": day})
+        self.assertContains(page, f'data-bs-target="#cancel-booking-{self.first.pk}"')
+        self.assertContains(page, f'action="/tutor/prenotazioni/{self.first.pk}/annulla/"')
+        response = self.client.post(f"/tutor/prenotazioni/{self.first.pk}/annulla/", {"notes": "Sick"})
+        self.assertRedirects(response, f"/tutor/?data={day}#slot-{self.availability.pk}", fetch_redirect_response=False)
+        self.first.refresh_from_db()
+        self.assertEqual(self.first.status, BookingStatus.DELETED)
+        # Without a reason nothing changes.
+        second = self.availability.bookings.get(enrollment__user__username="second")
+        self.client.post(f"/tutor/prenotazioni/{second.pk}/annulla/", {"notes": ""})
+        second.refresh_from_db()
+        self.assertEqual(second.status, BookingStatus.CONFIRMED)
+        # Another department's tutor is refused.
+        self.client.force_login(self.other_tutor)
+        self.assertEqual(self.client.post(f"/tutor/prenotazioni/{second.pk}/annulla/", {"notes": "x"}).status_code, 403)
+
+    def test_student_sees_who_cancelled_and_why(self):
+        services.cancel_on_behalf(self.first, self.tutor_user, "Sick")
+        self.client.force_login(self.first.enrollment.user)
+        page = self.client.get(f"/studente/tirocinio/{self.apprenticeship.pk}/")
+        self.assertContains(page, f"Cancelled by {self.tutor_user}.")
+        self.assertContains(page, "Reason: Sick")
 
 
 class ActivityCardsTests(ServiceTestCase):

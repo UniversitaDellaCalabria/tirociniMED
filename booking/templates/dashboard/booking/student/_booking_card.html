@@ -18,12 +18,18 @@
         <span class="visually-hidden">{% translate "Status:" %}</span>
         <span class="badge {{ booking.badge_class }}">{{ booking.get_status_display }}</span>
       </p>
+      {% if booking.cancelled_on_behalf %}
+      <p class="small mb-2">
+        {% blocktranslate with user=booking.cancelled_on_behalf.created_by %}Cancelled by {{ user }}.{% endblocktranslate %}
+        {% translate "Reason:" %} {{ booking.cancelled_on_behalf.notes }}
+      </p>
+      {% endif %}
 
       {% if actions %}
         {% if booking.can_cancel %}
         <p class="small mb-3">
           {% translate "Can be cancelled until" %}
-          <time datetime="{{ availability.cancellation_deadline|date:'c' }}">{{ availability.cancellation_deadline|date:"j F Y, H:i" }}</time>
+          <time datetime="{{ booking.cancel_until|date:'c' }}">{{ booking.cancel_until|date:"j F Y, H:i" }}</time>
         </p>
         {% else %}
         <p class="small mb-3">{% translate "The deadline to cancel this booking has passed." %}</p>

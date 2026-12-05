@@ -1,0 +1,29 @@
+{% load i18n static %}{% comment %}
+Modal to cancel a booking on behalf of the student, with a required reason. Needs `booking` and `slot`.
+{% endcomment %}
+<div class="modal fade" tabindex="-1" id="cancel-booking-{{ booking.pk }}" aria-labelledby="cancel-booking-{{ booking.pk }}-title" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'tutor:cancel_booking' booking.pk %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="cancel-booking-{{ booking.pk }}-title">{% translate "Cancel booking" %}</h2>
+          <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}">
+            <svg class="icon" aria-hidden="true"><use href="{% static 'svg/sprites.svg' %}#it-close"></use></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>{% blocktranslate with student=booking.enrollment.user date=slot.date_start|date:"l j F Y" time=slot.date_start|time:"H:i" %}Cancel the booking of {{ student }} for {{ date }}, {{ time }}, on behalf of the student? The seat becomes free and the students in the waiting list are notified.{% endblocktranslate %}</p>
+          <div class="form-group mb-0">
+            <label for="cancel-notes-{{ booking.pk }}" class="active">{% translate "Reason (required, sent to the student)" %}</label>
+            <textarea id="cancel-notes-{{ booking.pk }}" name="notes" class="form-control" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">{% translate "Keep the booking" %}</button>
+          <button type="submit" class="btn btn-danger btn-sm">{% translate "Cancel booking" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

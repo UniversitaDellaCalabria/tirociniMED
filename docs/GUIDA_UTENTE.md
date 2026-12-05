@@ -86,6 +86,10 @@ Da *Le mie prenotazioni* → **Annulla prenotazione** (ti viene chiesta conferma
 
 > [!WARNING]
 > L'annullamento è possibile solo fino al **termine di annullamento**: un numero di ore prima dell'inizio del turno, indicato nel riepilogo del tirocinio.
+> Se sei **in lista d'attesa** il termine non vale: puoi annullare la richiesta fino all'inizio del turno.
+
+> [!TIP]
+> Passato il termine, chiedi al **tutor** o al **responsabile** del reparto: possono annullare la prenotazione per te fino all'inizio del turno. Ricevi un'📧 email con la motivazione, che vedi anche nello storico delle prenotazioni, e puoi prenotare di nuovo.
 
 ### ⏳ Lista d'attesa
 
@@ -116,6 +120,19 @@ Nella sezione **Turni del giorno**, per ogni turno:
 
 > [!WARNING]
 > Le presenze si registrano **dall'inizio del turno** e, una volta salvate, **non possono essere modificate dai tutor**. Gli errori li corregge l'ufficio tirocini.
+
+### ❌ Annullare una prenotazione per lo studente
+
+Se uno studente non può più annullare da solo (ad esempio perché è passato il termine di annullamento), su sua richiesta il **tutor** o il **responsabile** del reparto può farlo, **fino all'inizio del turno**:
+
+1. Nella pagina del giorno del turno premi **Annulla prenotazione** accanto allo studente.
+2. Scrivi la **motivazione** (obbligatoria) e conferma.
+
+- 📧 Lo studente riceve un'email con chi ha annullato e la motivazione, che vede anche nello storico delle sue prenotazioni.
+- 🔓 Il posto si libera e gli studenti in lista d'attesa vengono avvisati.
+- 🔁 Lo studente può prenotare di nuovo, anche lo stesso turno se c'è posto.
+
+Dopo l'inizio del turno non si annulla più: si registra l'assenza (anche giustificata).
 
 ### ➕ Aggiungere uno studente non prenotato
 
@@ -169,7 +186,7 @@ Il percorso di una voce di diario:
 
 ## 🏅 Responsabile di reparto
 
-Il responsabile è definito per ogni attività in ogni reparto. Ha la sua **Area responsabile** e può usare anche l'**Area tutor** (presenze e diari).
+Il responsabile è definito per ogni attività in ogni reparto. Ha la sua **Area responsabile** e può usare anche l'**Area tutor** (presenze, diari e annullamento delle prenotazioni per gli studenti).
 
 ### 🔍 Validare i diari dei tutor
 
@@ -333,7 +350,7 @@ Ogni oggetto registra chi lo ha creato e chi lo ha modificato per ultimo. Le pre
 
 | Evento | Chi riceve l'email |
 |---|---|
-| ✅ Prenotazione confermata, ⏳ in lista d'attesa o ❌ annullata | 🎓 studente |
+| ✅ Prenotazione confermata, ⏳ in lista d'attesa o ❌ annullata (anche da tutor o responsabile, con la motivazione) | 🎓 studente |
 | 🔓 Posto liberato in un turno | 🎓 studenti in lista d'attesa |
 | 🔄 Turno modificato o annullato dall'ufficio | 🎓 studenti prenotati |
 | ⏰ Promemoria il giorno prima del turno | 🎓 studente |

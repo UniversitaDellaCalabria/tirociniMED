@@ -38,6 +38,7 @@ from .models import (
     ActivityUserBooking,
     ActivityUserLogBook,
     ActivityUserLogBookHistory,
+    ActivityUserBookingStatus,
     BookingStatus,
     Enrollment,
     LogBookAction,
@@ -217,6 +218,18 @@ def day(request):
         .select_related("enrollment__user")
         .order_by("enrollment__user__last_name", "enrollment__user__first_name")
     )
+    # Cancelled bookings, to show those cancelled by a manager or tutor (services.cancel_on_behalf).
+    cancelled = (
+        ActivityUserBooking.objects
+        .filter(visibility.enrollment_q("enrollment__"), status=BookingStatus.DELETED)
+        .select_related("enrollment__user")
+        .prefetch_related(Prefetch(
+            "status_history",
+            queryset=ActivityUserBookingStatus.objects.select_related("created_by").order_by("created_at", "pk"),
+            to_attr="statuses",
+        ))
+        .order_by("enrollment__user__last_name", "enrollment__user__first_name")
+    )
     slots = list(
         ActivityAvailability.objects
         .filter(activity_department__in=departments, is_active=True, date_start__gte=day_start, date_start__lt=day_end)
@@ -227,7 +240,10 @@ def day(request):
             "activity_department__manager",
         )
         .annotate(seats_taken=Count("bookings", filter=Q(bookings__status__in=SEAT_STATUSES)))
-        .prefetch_related(Prefetch("bookings", queryset=roster, to_attr="roster"))
+        .prefetch_related(
+            Prefetch("bookings", queryset=roster, to_attr="roster"),
+            Prefetch("bookings", queryset=cancelled, to_attr="cancelled"),
+        )
         .order_by("date_start")
     )
     for slot in slots:
@@ -243,6 +259,13 @@ def day(request):
             booking.badge_class = STATUS_BADGE_CLASSES.get(booking.status, "bg-secondary")
         slot.has_pending = any(b.can_mark or b.can_justify for b in slot.roster)
         slot.cancellable = [b for b in slot.roster if b.can_cancel]
+        # Cancelled by someone other than the student: who, when and why.
+        slot.cancelled_by_staff = []
+        for booking in slot.cancelled:
+            last = booking.statuses[-1] if booking.statuses else None
+            if last and last.created_by_id and last.created_by_id != booking.enrollment.user_id:
+                booking.cancellation = last
+                slot.cancelled_by_staff.append(booking)
         # Students to add in presence: searched (cerca-<slot id>), never listed all.
         slot.walk_in_param = f"cerca-{slot.pk}"
         slot.walk_in_query = request.GET.get(slot.walk_in_param, "").strip()

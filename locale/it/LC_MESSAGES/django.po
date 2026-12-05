@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:28+0100\n"
+"POT-Creation-Date: 2026-12-05 16:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -211,11 +211,11 @@ msgstr "%(apprenticeship)s: è attivo e resterebbe senza attività attive"
 msgid "upcoming slots"
 msgstr "turni futuri"
 
-#: apprenticeship/admin.py:250 booking/tutor_views.py:850
+#: apprenticeship/admin.py:250 booking/tutor_views.py:873
 msgid "From"
 msgstr "Dal"
 
-#: apprenticeship/admin.py:251 booking/tutor_views.py:851
+#: apprenticeship/admin.py:251 booking/tutor_views.py:874
 msgid "To"
 msgstr "Al"
 
@@ -969,7 +969,7 @@ msgstr "Indirizzi email non validi: %(addresses)s"
 #: booking/templates/bootstrap_italia/booking/tutor/history.html:48
 #: booking/templates/dashboard/booking/student/enrollment_list.html:81
 #: booking/templates/dashboard/booking/tutor/history.html:48
-#: booking/tutor_views.py:848 core/admin_dashboard.py:96
+#: booking/tutor_views.py:871 core/admin_dashboard.py:96
 msgid "Activity"
 msgstr "Attività"
 
@@ -978,7 +978,7 @@ msgstr "Attività"
 #: booking/templates/bootstrap_italia/booking/tutor/history.html:49
 #: booking/templates/dashboard/booking/student/enrollment_list.html:82
 #: booking/templates/dashboard/booking/tutor/history.html:49
-#: booking/tutor_views.py:849 core/admin_dashboard.py:96
+#: booking/tutor_views.py:872 core/admin_dashboard.py:96
 msgid "Department"
 msgstr "Reparto"
 
@@ -1121,7 +1121,7 @@ msgstr "Complimenti! %(apprenticeship)s è completato."
 #: booking/templates/bootstrap_italia/booking/tutor/history.html:47
 #: booking/templates/dashboard/booking/tutor/group.html:44
 #: booking/templates/dashboard/booking/tutor/history.html:47
-#: booking/tutor_views.py:847
+#: booking/tutor_views.py:870
 msgid "Student"
 msgstr "Studente"
 
@@ -1350,8 +1350,8 @@ msgid "This student is already booked for this slot."
 msgstr "Lo studente è già prenotato per questo turno."
 
 #: booking/services.py:624
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:136
-#: booking/templates/dashboard/booking/tutor/_slots.html:136
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:137
+#: booking/templates/dashboard/booking/tutor/_slots.html:137
 msgid "No seat is free: a student can be added only in place of an absent one."
 msgstr ""
 "Non ci sono posti liberi: uno studente può essere aggiunto solo al posto di "
@@ -1751,8 +1751,8 @@ msgstr "del %(date)s"
 #: booking/templates/bootstrap_italia/booking/manager/home.html:7
 #: booking/templates/dashboard/booking/manager/home.html:4
 #: booking/templates/dashboard/booking/manager/home.html:7
-#: booking/tutor_views.py:671 booking/tutor_views.py:830
-#: booking/tutor_views.py:939 core/templates/bootstrap_italia/base.html:79
+#: booking/tutor_views.py:694 booking/tutor_views.py:853
+#: booking/tutor_views.py:962 core/templates/bootstrap_italia/base.html:79
 #: core/templates/dashboard/base.html:60 core/templates/dashboard/base.html:76
 msgid "Manager area"
 msgstr "Area responsabile"
@@ -2071,7 +2071,9 @@ msgid "Cancelled by %(user)s."
 msgstr "Annullata da %(user)s."
 
 #: booking/templates/bootstrap_italia/booking/student/_booking_card.html:24
+#: booking/templates/bootstrap_italia/booking/tutor/_cancelled_by_staff.html:14
 #: booking/templates/dashboard/booking/student/_booking_card.html:24
+#: booking/templates/dashboard/booking/tutor/_cancelled_by_staff.html:14
 msgid "Reason:"
 msgstr "Motivazione:"
 
@@ -2313,7 +2315,7 @@ msgstr "Prossime prenotazioni di tutti i tuoi tirocini"
 #: booking/templates/dashboard/booking/tutor/diary.html:213
 #: booking/templates/dashboard/booking/tutor/group.html:45
 #: booking/templates/dashboard/booking/tutor/history.html:50
-#: booking/tutor_views.py:852
+#: booking/tutor_views.py:875
 msgid "Status"
 msgstr "Stato"
 
@@ -2351,6 +2353,17 @@ msgstr ""
 #: booking/templates/dashboard/booking/tutor/_cancel_booking_modal.html:16
 msgid "Reason (required, sent to the student)"
 msgstr "Motivazione (obbligatoria, inviata allo studente)"
+
+#: booking/templates/bootstrap_italia/booking/tutor/_cancelled_by_staff.html:6
+#: booking/templates/dashboard/booking/tutor/_cancelled_by_staff.html:6
+msgid "Bookings cancelled by the staff"
+msgstr "Prenotazioni annullate da responsabile o tutor"
+
+#: booking/templates/bootstrap_italia/booking/tutor/_cancelled_by_staff.html:12
+#: booking/templates/dashboard/booking/tutor/_cancelled_by_staff.html:12
+#, python-format
+msgid "Cancelled by %(user)s"
+msgstr "Annullata da %(user)s"
 
 #: booking/templates/bootstrap_italia/booking/tutor/_entries.html:3
 #: booking/templates/bootstrap_italia/booking/tutor/day.html:39
@@ -2490,13 +2503,13 @@ msgstr "Nessuna presenza selezionata."
 msgid "No students booked."
 msgstr "Nessuno studente prenotato."
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:96
-#: booking/templates/dashboard/booking/tutor/_slots.html:96
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:97
+#: booking/templates/dashboard/booking/tutor/_slots.html:97
 msgid "Add a student without booking"
 msgstr "Aggiungi uno studente non prenotato"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:98
-#: booking/templates/dashboard/booking/tutor/_slots.html:98
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:99
+#: booking/templates/dashboard/booking/tutor/_slots.html:99
 msgid ""
 "For a student who came to the slot without a booking. Allowed while the slot "
 "has free seats; the student is recorded as present."
@@ -2504,35 +2517,35 @@ msgstr ""
 "Per uno studente che si è presentato al turno senza prenotazione. Possibile "
 "finché il turno ha posti liberi; lo studente viene registrato come presente."
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:103
-#: booking/templates/dashboard/booking/tutor/_slots.html:103
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:104
+#: booking/templates/dashboard/booking/tutor/_slots.html:104
 msgid "Search student (last name, first name, username or tax code)"
 msgstr "Cerca studente (cognome, nome, username o codice fiscale)"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:106
-#: booking/templates/dashboard/booking/tutor/_slots.html:106
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:107
+#: booking/templates/dashboard/booking/tutor/_slots.html:107
 msgid "Search"
 msgstr "Cerca"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:114
-#: booking/templates/dashboard/booking/tutor/_slots.html:114
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:115
+#: booking/templates/dashboard/booking/tutor/_slots.html:115
 msgid "Results"
 msgstr "Risultati"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:125
-#: booking/templates/dashboard/booking/tutor/_slots.html:125
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:126
+#: booking/templates/dashboard/booking/tutor/_slots.html:126
 msgid "Only the first 20 students are shown: refine the search."
 msgstr "Sono mostrati solo i primi 20 studenti: affina la ricerca."
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:128
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:130
-#: booking/templates/dashboard/booking/tutor/_slots.html:128
-#: booking/templates/dashboard/booking/tutor/_slots.html:130
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:129
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:131
+#: booking/templates/dashboard/booking/tutor/_slots.html:129
+#: booking/templates/dashboard/booking/tutor/_slots.html:131
 msgid "Add as present"
 msgstr "Aggiungi come presente"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:130
-#: booking/templates/dashboard/booking/tutor/_slots.html:130
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:131
+#: booking/templates/dashboard/booking/tutor/_slots.html:131
 msgid ""
 "The student is recorded as present and the attendance cannot be changed by "
 "tutors:"
@@ -2540,18 +2553,18 @@ msgstr ""
 "Lo studente viene registrato come presente e la presenza non potrà essere "
 "modificata dai tutor:"
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:130
-#: booking/templates/dashboard/booking/tutor/_slots.html:130
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:131
+#: booking/templates/dashboard/booking/tutor/_slots.html:131
 msgid "No student selected."
 msgstr "Nessuno studente selezionato."
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:132
-#: booking/templates/dashboard/booking/tutor/_slots.html:132
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:133
+#: booking/templates/dashboard/booking/tutor/_slots.html:133
 msgid "No enrolled student without booking matches the search."
 msgstr "Nessuno studente iscritto e non prenotato corrisponde alla ricerca."
 
-#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:146
-#: booking/templates/dashboard/booking/tutor/_slots.html:146
+#: booking/templates/bootstrap_italia/booking/tutor/_slots.html:147
+#: booking/templates/dashboard/booking/tutor/_slots.html:147
 msgid "You have no slots on this day."
 msgstr "Non hai turni in questo giorno."
 
@@ -3004,100 +3017,100 @@ msgstr ""
 "Email automatica del sistema di gestione dei tirocini dell'Università della "
 "Calabria: non rispondere a questo messaggio."
 
-#: booking/tutor_views.py:352
+#: booking/tutor_views.py:375
 #, python-format
 msgid "Attendances saved: %(count)s."
 msgstr "Presenze salvate: %(count)s."
 
-#: booking/tutor_views.py:378
+#: booking/tutor_views.py:401
 msgid "Choose the student to add."
 msgstr "Scegli lo studente da aggiungere."
 
-#: booking/tutor_views.py:383
+#: booking/tutor_views.py:406
 #, python-format
 msgid "%(student)s added as present."
 msgstr "%(student)s aggiunto come presente."
 
-#: booking/tutor_views.py:409
+#: booking/tutor_views.py:432
 #, python-format
 msgid "Booking of %(student)s cancelled: the student has been notified."
 msgstr "Prenotazione di %(student)s annullata: lo studente è stato avvisato."
 
-#: booking/tutor_views.py:532
+#: booking/tutor_views.py:555
 #, python-format
 msgid "%(student)s: not done. %(reasons)s"
 msgstr "%(student)s: non eseguito. %(reasons)s"
 
-#: booking/tutor_views.py:609
+#: booking/tutor_views.py:632
 msgid "Diary entry saved and validated."
 msgstr "Voce del diario salvata e validata."
 
-#: booking/tutor_views.py:611 booking/tutor_views.py:706
+#: booking/tutor_views.py:634 booking/tutor_views.py:729
 msgid "Diary entry sent to the manager for review."
 msgstr "Voce del diario inviata in revisione al responsabile."
 
-#: booking/tutor_views.py:613
+#: booking/tutor_views.py:636
 msgid "Diary entry saved as draft."
 msgstr "Voce del diario salvata come bozza."
 
-#: booking/tutor_views.py:615
+#: booking/tutor_views.py:638
 #, python-format
 msgid "%(message)s Students: %(students)s."
 msgstr "%(message)s Studenti: %(students)s."
 
-#: booking/tutor_views.py:671 booking/tutor_views.py:830
-#: booking/tutor_views.py:939 core/templates/bootstrap_italia/base.html:71
+#: booking/tutor_views.py:694 booking/tutor_views.py:853
+#: booking/tutor_views.py:962 core/templates/bootstrap_italia/base.html:71
 #: core/templates/dashboard/base.html:51 core/templates/dashboard/base.html:75
 msgid "Tutor area"
 msgstr "Area tutor"
 
-#: booking/tutor_views.py:713
+#: booking/tutor_views.py:736
 msgid "Review request withdrawn: the entry is a draft again."
 msgstr "Richiesta di revisione ritirata: la voce è di nuovo una bozza."
 
-#: booking/tutor_views.py:720
+#: booking/tutor_views.py:743
 msgid "Diary entry deleted."
 msgstr "Voce del diario eliminata."
 
-#: booking/tutor_views.py:731
+#: booking/tutor_views.py:754
 #, python-format
 msgid "Entries sent to the manager for review: %(count)s."
 msgstr "Voci inviate in revisione al responsabile: %(count)s."
 
-#: booking/tutor_views.py:735
+#: booking/tutor_views.py:758
 #, python-format
 msgid "Review requests withdrawn: %(count)s."
 msgstr "Richieste di revisione ritirate: %(count)s."
 
-#: booking/tutor_views.py:741
+#: booking/tutor_views.py:764
 #, python-format
 msgid "Entries taken in charge: %(count)s."
 msgstr "Voci prese in carico: %(count)s."
 
-#: booking/tutor_views.py:745
+#: booking/tutor_views.py:768
 #, python-format
 msgid "Entries validated: %(count)s."
 msgstr "Voci validate: %(count)s."
 
-#: booking/tutor_views.py:749
+#: booking/tutor_views.py:772
 #, python-format
 msgid "Entries returned to the tutor: %(count)s."
 msgstr "Voci restituite al tutor: %(count)s."
 
-#: booking/tutor_views.py:753
+#: booking/tutor_views.py:776
 #, python-format
 msgid "Validations cancelled: %(count)s."
 msgstr "Validazioni annullate: %(count)s."
 
-#: booking/tutor_views.py:807
+#: booking/tutor_views.py:830
 msgid "Choose a valid action."
 msgstr "Scegli un'azione valida."
 
-#: booking/tutor_views.py:809
+#: booking/tutor_views.py:832
 msgid "Select at least one student."
 msgstr "Seleziona almeno uno studente."
 
-#: booking/tutor_views.py:863
+#: booking/tutor_views.py:886
 msgid "All"
 msgstr "Tutti"
 

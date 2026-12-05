@@ -89,6 +89,7 @@
         {% else %}
         <p>{% translate "No students booked." %}</p>
         {% endif %}
+        {% include "booking/tutor/_cancelled_by_staff.html" %}
 
         {% if slot.started %}
         {# Separate from the attendance list: adding a student without booking is another action. #}

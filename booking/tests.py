@@ -1567,6 +1567,22 @@ class CancelOnBehalfTests(ServiceTestCase):
         self.assertContains(page, f"Cancelled by {self.tutor_user}.")
         self.assertContains(page, "Reason: Sick")
 
+    def test_day_page_lists_the_bookings_cancelled_by_the_staff(self):
+        services.cancel_on_behalf(self.first, self.tutor_user, "Sick")
+        self.cancel(self.queued)  # Cancelled by the student: not listed.
+        day = f"{timezone.localtime(self.availability.date_start).date():%Y-%m-%d}"
+        self.client.force_login(self.manager)
+        page = self.client.get("/tutor/", {"data": day})
+        self.assertContains(page, "Bookings cancelled by the staff")
+        self.assertContains(page, f"Cancelled by {self.tutor_user}")
+        self.assertContains(page, "Reason: Sick")
+        slot = page.context["slots"][0]
+        self.assertEqual([b.pk for b in slot.cancelled_by_staff], [self.first.pk])
+        # Booked again: no longer cancelled, no longer listed.
+        self.book(self.first.enrollment, self.availability)
+        page = self.client.get("/tutor/", {"data": day})
+        self.assertNotContains(page, "Bookings cancelled by the staff")
+
 
 class ActivityCardsTests(ServiceTestCase):
     """Student page: each activity card holds its slots and its diary."""

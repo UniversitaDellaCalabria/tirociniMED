@@ -131,6 +131,7 @@ Se uno studente non può più annullare da solo (ad esempio perché è passato i
 - 📧 Lo studente riceve un'email con chi ha annullato e la motivazione, che vede anche nello storico delle sue prenotazioni.
 - 🔓 Il posto si libera e gli studenti in lista d'attesa vengono avvisati.
 - 🔁 Lo studente può prenotare di nuovo, anche lo stesso turno se c'è posto.
+- 👀 Sotto il turno, nella sezione **Prenotazioni annullate da responsabile o tutor**, restano visibili a tutti i tutor e al responsabile lo studente, chi ha annullato, quando e la motivazione. Se lo studente prenota di nuovo il turno, la riga sparisce. Gli annullamenti fatti dallo studente non compaiono.
 
 Dopo l'inizio del turno non si annulla più: si registra l'assenza (anche giustificata).
 
